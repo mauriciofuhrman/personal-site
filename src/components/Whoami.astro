@@ -48,7 +48,7 @@ const first = frame(0);
   const cap = document.querySelector<HTMLElement>(".anim .cap");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (art && cap && !reduced.matches) {
+  if (art && cap) {
     let visible = true;
     let start = performance.now();
     let pausedAt = 0;
@@ -65,7 +65,7 @@ const first = frame(0);
     };
 
     const run = () => {
-      if (raf || !visible || document.hidden) return;
+      if (raf || !visible || document.hidden || reduced.matches) return;
       if (pausedAt) start += performance.now() - pausedAt;
       pausedAt = 0;
       raf = requestAnimationFrame(tick);
@@ -82,6 +82,13 @@ const first = frame(0);
       visible ? run() : stop();
     }).observe(art);
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : run()));
+    reduced.addEventListener("change", () => {
+      if (!reduced.matches) return run();
+      stop();
+      const f = frame(0);
+      art.textContent = f.art;
+      cap.textContent = f.caption;
+    });
     run();
   }
 </script>
