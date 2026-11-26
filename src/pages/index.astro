@@ -1,0 +1,150 @@
+---
+import Base from "../layouts/Base.astro";
+import Whoami from "../components/Whoami.astro";
+
+const work = [
+  { years: "2026–", company: "Kalshi Trading", role: "Software Engineer & Trader" },
+  { years: "2025", company: "Goldman Sachs", role: "Quantitative Strategist" },
+  { years: "2024", company: "Goldman Sachs", role: "Engineering Summer Analyst" },
+  { years: "2023", company: "Amazon, Project Kuiper", role: "SDE Intern" },
+];
+
+const projects = [{ name: "121 Health", desc: "AI-powered iOS app for personalized health insights." }];
+
+const posts: { date: string; title: string; href: string }[] = [];
+
+const elsewhere = [
+  { label: "email", value: "mauriciofuhrman@gmail.com", href: "mailto:mauriciofuhrman@gmail.com" },
+  { label: "github", value: "@mauriciofuhrman", href: "https://github.com/mauriciofuhrman" },
+];
+---
+
+<Base title="Mauricio Fuhrman">
+  <Whoami />
+
+  <p class="intro">
+    Software engineer building trading systems in New York. Grew up in North Miami Beach, FL.
+  </p>
+
+  <section class="section" id="now">
+    <h2><span class="idx">[01]</span>now</h2>
+    <p>Software engineer &amp; trader at Kalshi Trading, working on the systems behind the trading desk.</p>
+  </section>
+
+  <section class="section" id="work">
+    <h2><span class="idx">[02]</span>work</h2>
+    <ol class="table">
+      {
+        work.map((w) => (
+          <li>
+            <span class="c-year muted">{w.years}</span>
+            <span class="c-co">{w.company}</span>
+            <span class="c-role muted">{w.role}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section" id="projects">
+    <h2><span class="idx">[03]</span>projects</h2>
+    <ol class="table">
+      {
+        projects.map((p) => (
+          <li class="proj">
+            <span class="c-co">{p.name}</span>
+            <span class="c-role muted">{p.desc}</span>
+          </li>
+        ))
+      }
+    </ol>
+  </section>
+
+  <section class="section" id="writing">
+    <h2><span class="idx">[04]</span>writing</h2>
+    {
+      posts.length ? (
+        <ol class="table">
+          {posts.map((p) => (
+            <li>
+              <span class="c-year muted">{p.date}</span>
+              <a class="c-co" href={p.href}>
+                {p.title}
+              </a>
+            </li>
+          ))}
+        </ol>
+      ) : (
+        <p class="muted">
+          <span aria-hidden="true">$ ls ~/writing → </span>nothing here yet.
+        </p>
+      )
+    }
+  </section>
+
+  <section class="section" id="elsewhere">
+    <h2><span class="idx">[05]</span>elsewhere</h2>
+    <ul class="table">
+      {
+        elsewhere.map((e) => (
+          <li class="kv">
+            <span class="c-year muted">{e.label}</span>
+            <a class="c-co" href={e.href}>
+              {e.value}
+            </a>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+</Base>
+
+<style>
+  .intro {
+    font-size: 15px;
+    max-width: 58ch;
+    margin-bottom: 36px;
+  }
+  .table {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    border-top: 1px solid var(--hair);
+  }
+  .table li {
+    display: grid;
+    grid-template-columns: 8ch minmax(0, 1fr) minmax(0, 1fr);
+    gap: 16px;
+    padding: 10px 0;
+    border-bottom: 1px solid var(--hair);
+  }
+  .table li.proj {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  .table li.kv {
+    grid-template-columns: 8ch minmax(0, 1fr);
+  }
+  .c-co {
+    overflow-wrap: anywhere;
+  }
+  @media (max-width: 720px) {
+    .intro {
+      font-size: 14px;
+      margin-bottom: 28px;
+    }
+    .table li {
+      grid-template-columns: 7ch minmax(0, 1fr);
+      gap: 2px 12px;
+      padding: 12px 0;
+    }
+    .table li .c-role {
+      grid-column: 2;
+    }
+    .table li.proj {
+      grid-template-columns: 1fr;
+    }
+    .table li.proj .c-role {
+      grid-column: 1;
+    }
+  }
+</style>

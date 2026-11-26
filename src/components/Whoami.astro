@@ -1,0 +1,141 @@
+---
+const rows = [
+  ["role", "software engineer & trader"],
+  ["based", "new york, ny"],
+  ["from", "north miami beach, fl"],
+  ["school", "cornell university, cs"],
+  ["langs", "english, spanish"],
+  ["off-hours", "soccer, guitar, 80s music, fitness, travel"],
+];
+
+const ramp = " .:-=+*#%@";
+const W = 34;
+const H = 15;
+const art: string[] = [];
+for (let y = 0; y < H; y++) {
+  let line = "";
+  for (let x = 0; x < W; x++) {
+    const nx = (x / (W - 1)) * 2 - 1;
+    const ny = ((y / (H - 1)) * 2 - 1) * 1.05;
+    const d = Math.sqrt(nx * nx + ny * ny);
+    if (d > 1) {
+      line += " ";
+      continue;
+    }
+    const nz = Math.sqrt(1 - d * d);
+    const light = Math.max(0, nx * -0.5 + ny * -0.55 + nz * 0.67);
+    const dither = ((x * 7 + y * 13) % 5) / 25;
+    const shade = 1 - Math.min(1, light + dither);
+    const i = Math.min(ramp.length - 1, Math.max(1, Math.round(shade * (ramp.length - 1))));
+    line += ramp[i];
+  }
+  art.push(line);
+}
+---
+
+<section class="win" aria-label="About me in brief">
+  <div class="titlebar">
+    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="label">~/mauricio — whoami</span>
+  </div>
+  <div class="body">
+    <pre class="art" aria-hidden="true">{art.join("\n")}</pre>
+    <div class="info">
+      <p class="cmd"><span class="muted">$</span> whoami</p>
+      <p class="user">mauricio<span class="muted">@</span>fuhrman</p>
+      <p class="sep muted" aria-hidden="true">-----------------</p>
+      <dl>
+        {
+          rows.map(([k, v]) => (
+            <div class="row">
+              <dt>{k}</dt>
+              <dd>{v}</dd>
+            </div>
+          ))
+        }
+      </dl>
+    </div>
+  </div>
+</section>
+
+<style>
+  .win {
+    border: 1px solid var(--rule);
+    background: var(--panel);
+    margin: 32px 0 28px;
+  }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 8px 12px;
+    border-bottom: 1px solid var(--rule);
+  }
+  .dots {
+    display: inline-flex;
+    gap: 6px;
+  }
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border: 1px solid var(--rule);
+    border-radius: 50%;
+  }
+  .body {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    gap: 36px;
+    padding: 24px;
+    align-items: center;
+  }
+  .art {
+    margin: 0;
+    font-size: 11px;
+    line-height: 1.12;
+    letter-spacing: 0.02em;
+    color: var(--fg);
+  }
+  .cmd {
+    margin-bottom: 4px;
+  }
+  .user {
+    font-weight: 700;
+  }
+  .sep {
+    margin-bottom: 6px;
+    overflow: hidden;
+  }
+  dl {
+    margin: 0;
+  }
+  .row {
+    display: grid;
+    grid-template-columns: 11ch 1fr;
+    gap: 12px;
+  }
+  dt {
+    color: var(--muted);
+  }
+  dd {
+    margin: 0;
+  }
+
+  @media (max-width: 720px) {
+    .win {
+      margin: 20px 0 22px;
+    }
+    .body {
+      grid-template-columns: 1fr;
+      gap: 18px;
+      padding: 18px 16px;
+    }
+    .art {
+      font-size: 9px;
+      justify-self: center;
+    }
+    .row {
+      grid-template-columns: 10ch 1fr;
+      gap: 8px;
+    }
+  }
+</style>

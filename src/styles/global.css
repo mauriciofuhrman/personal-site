@@ -1,0 +1,137 @@
+@import "@fontsource/jetbrains-mono/400.css";
+@import "@fontsource/jetbrains-mono/500.css";
+@import "@fontsource/jetbrains-mono/700.css";
+
+:root {
+  --bg: #eeede9;
+  --panel: #f6f5f2;
+  --fg: #1c1c1a;
+  --muted: #6d6c67;
+  --rule: #1c1c1a;
+  --hair: #c9c7c0;
+  --select: #1c1c1a;
+  --select-fg: #eeede9;
+  --pad: clamp(16px, 4vw, 32px);
+  --max: 1080px;
+  color-scheme: light;
+}
+
+:root[data-theme="dark"] {
+  --bg: #161615;
+  --panel: #1d1d1c;
+  --fg: #deddd8;
+  --muted: #8d8c86;
+  --rule: #deddd8;
+  --hair: #3a3a37;
+  --select: #deddd8;
+  --select-fg: #161615;
+  color-scheme: dark;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--fg);
+  font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: 14px;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+::selection {
+  background: var(--select);
+  color: var(--select-fg);
+}
+
+a {
+  color: inherit;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+a:hover {
+  background: var(--select);
+  color: var(--select-fg);
+  text-decoration: none;
+}
+
+a:focus-visible,
+button:focus-visible {
+  outline: 1px solid var(--rule);
+  outline-offset: 2px;
+}
+
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+
+.wrap {
+  width: 100%;
+  max-width: var(--max);
+  margin: 0 auto;
+  padding: 0 var(--pad);
+}
+
+.muted {
+  color: var(--muted);
+}
+
+.label {
+  font-size: 12px;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.section {
+  border-top: 1px solid var(--rule);
+  display: grid;
+  grid-template-columns: 200px 1fr;
+  gap: 24px;
+  padding: 28px 0 36px;
+}
+
+.section > h2 {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.section > h2 .idx {
+  color: var(--muted);
+  margin-right: 8px;
+}
+
+@media (max-width: 720px) {
+  body {
+    font-size: 13.5px;
+  }
+  .section {
+    grid-template-columns: 1fr;
+    gap: 14px;
+    padding: 22px 0 28px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
