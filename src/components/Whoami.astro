@@ -8,29 +8,9 @@ const rows = [
   ["off-hours", "soccer, guitar, 80s music, fitness, travel"],
 ];
 
-const ramp = " .:-=+*#%@";
-const W = 34;
-const H = 15;
-const art: string[] = [];
-for (let y = 0; y < H; y++) {
-  let line = "";
-  for (let x = 0; x < W; x++) {
-    const nx = (x / (W - 1)) * 2 - 1;
-    const ny = ((y / (H - 1)) * 2 - 1) * 1.05;
-    const d = Math.sqrt(nx * nx + ny * ny);
-    if (d > 1) {
-      line += " ";
-      continue;
-    }
-    const nz = Math.sqrt(1 - d * d);
-    const light = Math.max(0, nx * -0.5 + ny * -0.55 + nz * 0.67);
-    const dither = ((x * 7 + y * 13) % 5) / 25;
-    const shade = 1 - Math.min(1, light + dither);
-    const i = Math.min(ramp.length - 1, Math.max(1, Math.round(shade * (ramp.length - 1))));
-    line += ramp[i];
-  }
-  art.push(line);
-}
+import { frame } from "../lib/story";
+
+const first = frame(0);
 ---
 
 <section class="win" aria-label="About me in brief">
@@ -39,7 +19,10 @@ for (let y = 0; y < H; y++) {
     <span class="label">~/mauricio — whoami</span>
   </div>
   <div class="body">
-    <pre class="art" aria-hidden="true">{art.join("\n")}</pre>
+    <figure class="anim" aria-label="Animation: a rocket launches and deploys a satellite, then Goldman Sachs, a soccer ball, and a Kalshi market">
+      <pre class="art" aria-hidden="true">{first.art}</pre>
+      <figcaption class="cap label">{first.caption}</figcaption>
+    </figure>
     <div class="info">
       <p class="cmd"><span class="muted">$</span> whoami</p>
       <p class="user">mauricio<span class="muted">@</span>fuhrman</p>
@@ -57,6 +40,51 @@ for (let y = 0; y < H; y++) {
     </div>
   </div>
 </section>
+
+<script>
+  import { frame } from "../lib/story";
+
+  const art = document.querySelector<HTMLElement>(".anim .art");
+  const cap = document.querySelector<HTMLElement>(".anim .cap");
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+  if (art && cap && !reduced.matches) {
+    let visible = true;
+    let start = performance.now();
+    let pausedAt = 0;
+    let last = 0;
+    let raf = 0;
+
+    const tick = (now: number) => {
+      raf = requestAnimationFrame(tick);
+      if (now - last < 1000 / 12) return;
+      last = now;
+      const f = frame((now - start) / 1000);
+      art.textContent = f.art;
+      if (cap.textContent !== f.caption) cap.textContent = f.caption;
+    };
+
+    const run = () => {
+      if (raf || !visible || document.hidden) return;
+      if (pausedAt) start += performance.now() - pausedAt;
+      pausedAt = 0;
+      raf = requestAnimationFrame(tick);
+    };
+    const stop = () => {
+      if (!raf) return;
+      cancelAnimationFrame(raf);
+      raf = 0;
+      pausedAt = performance.now();
+    };
+
+    new IntersectionObserver(([e]) => {
+      visible = e.isIntersecting;
+      visible ? run() : stop();
+    }).observe(art);
+    document.addEventListener("visibilitychange", () => (document.hidden ? stop() : run()));
+    run();
+  }
+</script>
 
 <style>
   .win {
@@ -88,12 +116,23 @@ for (let y = 0; y < H; y++) {
     padding: 24px;
     align-items: center;
   }
+  .anim {
+    margin: 0;
+    border: 1px solid var(--hair);
+    background: var(--bg);
+  }
   .art {
     margin: 0;
+    padding: 10px 12px;
     font-size: 11px;
-    line-height: 1.12;
-    letter-spacing: 0.02em;
+    line-height: 1.15;
     color: var(--fg);
+    white-space: pre;
+  }
+  .cap {
+    border-top: 1px solid var(--hair);
+    padding: 6px 12px;
+    font-size: 11px;
   }
   .cmd {
     margin-bottom: 4px;
@@ -129,9 +168,12 @@ for (let y = 0; y < H; y++) {
       gap: 18px;
       padding: 18px 16px;
     }
+    .anim {
+      justify-self: stretch;
+    }
     .art {
-      font-size: 9px;
-      justify-self: center;
+      font-size: min(11px, calc((100vw - 2 * var(--pad) - 58px) / 24.2));
+      text-align: center;
     }
     .row {
       grid-template-columns: 10ch 1fr;

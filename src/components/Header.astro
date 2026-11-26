@@ -52,6 +52,9 @@ const path = Astro.url.pathname;
     min-height: 52px;
   }
   .name {
+    display: inline-flex;
+    align-items: center;
+    min-height: 44px;
     font-weight: 700;
     text-decoration: none;
     white-space: nowrap;
@@ -73,7 +76,12 @@ const path = Astro.url.pathname;
   .tilde {
     color: var(--muted);
   }
-  nav a:hover .tilde,
+  @media (hover: hover) {
+    nav a:hover .tilde {
+      color: inherit;
+      opacity: 0.6;
+    }
+  }
   nav a[aria-current="page"] .tilde {
     color: inherit;
     opacity: 0.6;
@@ -84,12 +92,15 @@ const path = Astro.url.pathname;
     color: var(--muted);
     background: none;
     border: 0;
-    padding: 8px 0;
+    min-height: 44px;
+    padding: 0 0 0 8px;
     cursor: pointer;
     white-space: nowrap;
   }
-  .theme:hover {
-    color: var(--fg);
+  @media (hover: hover) {
+    .theme:hover {
+      color: var(--fg);
+    }
   }
   .on-dark {
     display: none;
