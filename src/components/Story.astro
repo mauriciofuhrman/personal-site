@@ -1,51 +1,25 @@
 ---
-const rows = [
-  ["role", "software engineer & trader"],
-  ["based", "new york, ny"],
-  ["from", "north miami beach, fl"],
-  ["school", "cornell university, cs"],
-  ["langs", "english, spanish"],
-  ["off-hours", "soccer, guitar, 80s music, fitness, travel"],
-];
-
 import { frame } from "../lib/story";
 
 const first = frame(0);
 ---
 
-<section class="win" aria-label="About me in brief">
+<figure class="win" aria-label="Animation: a rocket launches and deploys a satellite, then Goldman Sachs, a soccer ball, and a Kalshi market">
   <div class="titlebar">
     <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="label">~/mauricio — whoami</span>
+    <span class="label">~/mauricio</span>
   </div>
-  <div class="body">
-    <figure class="anim" aria-label="Animation: a rocket launches and deploys a satellite, then Goldman Sachs, a soccer ball, and a Kalshi market">
-      <pre class="art" aria-hidden="true">{first.art}</pre>
-      <figcaption class="cap label">{first.caption}</figcaption>
-    </figure>
-    <div class="info">
-      <p class="cmd"><span class="muted">$</span> whoami</p>
-      <p class="user">mauricio<span class="muted">@</span>fuhrman</p>
-      <p class="sep muted" aria-hidden="true">-----------------</p>
-      <dl>
-        {
-          rows.map(([k, v]) => (
-            <div class="row">
-              <dt>{k}</dt>
-              <dd>{v}</dd>
-            </div>
-          ))
-        }
-      </dl>
-    </div>
+  <div class="anim">
+    <pre class="art" aria-hidden="true">{first.art}</pre>
   </div>
-</section>
+  <figcaption class="cap label">{first.caption}</figcaption>
+</figure>
 
 <script>
   import { frame } from "../lib/story";
 
   const art = document.querySelector<HTMLElement>(".anim .art");
-  const cap = document.querySelector<HTMLElement>(".anim .cap");
+  const cap = document.querySelector<HTMLElement>(".win .cap");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   if (art && cap) {
@@ -95,9 +69,9 @@ const first = frame(0);
 
 <style>
   .win {
+    margin: 0;
     border: 1px solid var(--rule);
     background: var(--panel);
-    margin: 32px 0 28px;
   }
   .titlebar {
     display: flex;
@@ -116,75 +90,21 @@ const first = frame(0);
     border: 1px solid var(--rule);
     border-radius: 50%;
   }
-  .body {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 36px;
-    padding: 24px;
-    align-items: center;
-  }
   .anim {
-    margin: 0;
-    border: 1px solid var(--hair);
-    background: var(--bg);
+    container-type: inline-size;
+    padding: 14px 12px;
   }
   .art {
     margin: 0;
-    padding: 10px 12px;
-    font-size: 11px;
+    font-size: min(13px, calc(100cqw / 24.2));
     line-height: 1.15;
     color: var(--fg);
     white-space: pre;
+    text-align: center;
   }
   .cap {
     border-top: 1px solid var(--hair);
     padding: 6px 12px;
     font-size: 11px;
-  }
-  .cmd {
-    margin-bottom: 4px;
-  }
-  .user {
-    font-weight: 700;
-  }
-  .sep {
-    margin-bottom: 6px;
-    overflow: hidden;
-  }
-  dl {
-    margin: 0;
-  }
-  .row {
-    display: grid;
-    grid-template-columns: 11ch 1fr;
-    gap: 12px;
-  }
-  dt {
-    color: var(--muted);
-  }
-  dd {
-    margin: 0;
-  }
-
-  @media (max-width: 720px) {
-    .win {
-      margin: 20px 0 22px;
-    }
-    .body {
-      grid-template-columns: 1fr;
-      gap: 18px;
-      padding: 18px 16px;
-    }
-    .anim {
-      justify-self: stretch;
-    }
-    .art {
-      font-size: min(11px, calc((100vw - 2 * var(--pad) - 58px) / 24.2));
-      text-align: center;
-    }
-    .row {
-      grid-template-columns: 10ch 1fr;
-      gap: 8px;
-    }
   }
 </style>

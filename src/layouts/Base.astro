@@ -1,7 +1,5 @@
 ---
 import "../styles/global.css";
-import Header from "../components/Header.astro";
-import Footer from "../components/Footer.astro";
 
 interface Props {
   title: string;
@@ -31,10 +29,55 @@ const {
     </script>
   </head>
   <body>
-    <Header />
+    <button class="theme" type="button" aria-label="Toggle dark mode">
+      <span class="on-light">[ dark ]</span><span class="on-dark">[ light ]</span>
+    </button>
     <main class="wrap">
       <slot />
     </main>
-    <Footer />
+    <script>
+      document.querySelector(".theme")?.addEventListener("click", () => {
+        const root = document.documentElement;
+        const next = root.dataset.theme === "dark" ? "light" : "dark";
+        root.dataset.theme = next;
+        localStorage.setItem("theme", next);
+      });
+    </script>
   </body>
 </html>
+
+<style>
+  .theme {
+    position: absolute;
+    top: 0;
+    right: var(--pad);
+    min-height: 44px;
+    padding: 0 0 0 8px;
+    margin-top: 28px;
+    font: inherit;
+    font-size: 12px;
+    color: var(--muted);
+    background: none;
+    border: 0;
+    cursor: pointer;
+  }
+  @media (hover: hover) {
+    .theme:hover {
+      color: var(--fg);
+    }
+  }
+  .on-dark {
+    display: none;
+  }
+  :global([data-theme="dark"]) .on-dark {
+    display: inline;
+  }
+  :global([data-theme="dark"]) .on-light {
+    display: none;
+  }
+  @media (max-width: 720px) {
+    .theme {
+      margin-top: 18px;
+    }
+  }
+</style>
