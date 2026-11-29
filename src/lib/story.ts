@@ -207,35 +207,6 @@ const goldman: Scene = {
   },
 };
 
-const BALL = [
-  [" .--. ", "(#  #)", " '--' "],
-  [" .--. ", "( ## )", " '--' "],
-];
-
-const soccer: Scene = {
-  dur: 3.8,
-  caption: "kickoff",
-  draw(g, t) {
-    for (let x = 0; x < W; x++) put(g, x, GROUND, x % 3 === 0 ? "," : "_");
-    const gx = 31;
-    const gt = GROUND - 7;
-    const hit = t > 2.5;
-    text(g, gx, gt, "_".repeat(W - gx));
-    for (let y = gt + 1; y < GROUND; y++) {
-      put(g, gx, y, "|");
-      for (let x = gx + 1; x < W; x++) {
-        const bulge = hit && x > W - 4 ? 1 : 0;
-        if ((x + y + bulge) % 2 === 0) put(g, x, y, "+");
-      }
-    }
-    const p = clamp((t - 0.2) / 2.4);
-    const bx = 4 + p * 31;
-    const bounce = Math.abs(Math.sin(Math.PI * p * 2.5)) * 8 * (1 - p * 0.6);
-    solid(g, bx - 3, GROUND - 3 - bounce, BALL[Math.floor(bx / 2) % 2]);
-    if (hit && Math.floor(t * 6) % 2 === 0) text(g, 13, 2, "G O A L");
-  },
-};
-
 const prices = (() => {
   const out: number[] = [];
   let v = 48;
@@ -249,7 +220,7 @@ const prices = (() => {
 
 const kalshi: Scene = {
   dur: 5.6,
-  caption: "2026– · kalshi trading",
+  caption: "2025–present · kalshi trading",
   draw(g, t) {
     const L = 1;
     const R = W - 2;
@@ -261,7 +232,7 @@ const kalshi: Scene = {
       put(g, L, y, "|");
       put(g, R, y, "|");
     }
-    text(g, L + 2, T + 1, "kalshi · soccer");
+    text(g, L + 2, T + 1, "kalshi");
     text(g, L + 2, T + 2, "(o) Will Inter Miami win?");
     text(g, L + 1, T + 3, "-".repeat(R - L - 1));
 
@@ -282,11 +253,11 @@ const kalshi: Scene = {
     text(g, L + 2, top + rows + 1, `[ YES ${cur}¢ ]`);
     text(g, L + 17, top + rows + 1, `[ NO ${100 - cur}¢ ]`);
     if (n >= prices.length && Math.floor(t * 4) % 2 === 0) put(g, L + 14, top + rows + 1, "▲");
-    text(g, L + 2, top + rows + 3, `vol ${(1200 + n * 37).toLocaleString("en-US")}`);
+    text(g, L + 2, top + rows + 3, `vol ${((1200 + n * 37) * 100).toLocaleString("en-US")}`);
   },
 };
 
-export const SCENES: Scene[] = [launch, orbit, goldman, soccer, kalshi];
+export const SCENES: Scene[] = [launch, orbit, goldman, kalshi];
 export const TOTAL = SCENES.reduce((s, sc) => s + sc.dur - TR, 0);
 
 const render = (scene: Scene, t: number) => {
