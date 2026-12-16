@@ -34,8 +34,8 @@ const {
       data-cf-beacon='{"token": "5f698686f2264194814973e9a8d84b10"}'></script>
   </head>
   <body>
-    <button class="theme" type="button" aria-label="Toggle dark mode">
-      <span class="on-light">[ dark ]</span><span class="on-dark">[ light ]</span>
+    <button class="theme" type="button">
+      <span class="on-light">dark mode</span><span class="on-dark">light mode</span>
     </button>
     <main class="wrap">
       <slot />
@@ -57,18 +57,18 @@ const {
     top: 0;
     right: var(--pad);
     min-height: 44px;
-    padding: 0 0 0 8px;
+    padding: 0 14px;
     margin-top: 28px;
     font: inherit;
-    font-size: 12px;
-    color: var(--muted);
+    font-size: 13px;
+    color: var(--fg);
     background: none;
-    border: 0;
+    border: 1px solid var(--hair);
     cursor: pointer;
   }
   @media (hover: hover) {
     .theme:hover {
-      color: var(--fg);
+      border-color: var(--fg);
     }
   }
   .on-dark {
