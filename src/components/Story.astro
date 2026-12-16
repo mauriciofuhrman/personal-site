@@ -46,7 +46,7 @@ const LEO = {
   legR: "M11 -27 Q12 -14 13 0 L17 0",
   armsDown: "M-18 -73 Q-25 -59 -26 -44 M18 -73 Q25 -59 26 -44",
   point: "M-18 -73 Q-31 -80 -26 -98 L-25 -110 M18 -73 Q31 -80 26 -98 L25 -110",
-  hair: "M-9 -87 Q-10 -99 -2 -100 Q8 -101 10 -90 Q10 -82 6 -79 Q0 -77 -6 -79 Q-10 -82 -9 -87 Z",
+  hair: "M-9.5 -86 Q-11 -99 -1 -99.5 Q9 -100 10 -88 Q9 -84 7 -82",
   strands: "M-6 -97 Q-2 -90 -4 -82 M1 -99 Q3 -90 1 -80 M6 -96 Q8 -89 5 -81",
   ear: "M-9 -88 Q-12 -87 -10 -84 M9 -88 Q12 -87 10 -84",
 };
@@ -234,7 +234,7 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
               <path class="yellow band" d="M-29.5 -86L-23.5 -83" />
             </g>
             <circle class="ink fill" {...S("21.9 22.2")} cx="0" cy="-88" r="9" />
-            <path class="ink fill hair" {...S("22.0 22.3")} d={LEO.hair} />
+            <path class="ink thin" {...S("22.0 22.3")} d={LEO.hair} />
             <path class="ink thin" {...S("22.1 22.3")} d={LEO.ear} />
             <path class="faint" {...S("22.1 22.4")} d={LEO.strands} />
           </g>
@@ -736,32 +736,29 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
   .morph {
     stroke-dasharray: 1;
   }
-  .name {
+  .t.name {
     fill: var(--fg);
-    font-size: 5px;
+    font-size: 6.5px;
     font-weight: 700;
-    letter-spacing: 0.04em;
+    letter-spacing: 0.02em;
   }
   .band {
     stroke-width: 3;
     stroke-linecap: butt;
   }
-  .fill.hair {
-    fill: var(--ink);
-  }
-  .num {
+  .t.num {
     fill: var(--fg);
     font-size: 13px;
     font-weight: 700;
   }
-  .goal {
+  .t.goal {
     fill: var(--yellow);
     font-size: 15px;
     font-weight: 700;
     letter-spacing: 0.2em;
   }
-  .score,
-  .min {
+  .t.score,
+  .t.min {
     font-size: 11px;
   }
   .faint {
