@@ -1,5 +1,6 @@
 ---
 import { REST, strokeAt, fadeAt, captionAt, ORBIT, CHART, hash, priceY, SKYLINE } from "../lib/sketch";
+import { MESSI_K, KEEPER_K, WALL_K, WALL, MATES } from "../lib/figure";
 
 const S = (d: string, u?: string) => ({
   pathLength: 1,
@@ -30,27 +31,35 @@ const midY = priceY(50);
 
 const tf = (d: string, ox: number, oy: number, k = 1) =>
   d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${(ox + +x * k).toFixed(1)} ${(oy + +y * k).toFixed(1)}`);
-const FIG = {
-  shirt: "M-16 -76 Q0 -81 16 -76 L21 -41 Q0 -37 -21 -41 Z",
-  shorts: "M-18 -41 L-19 -24 L-3 -24 L0 -31 L3 -24 L19 -24 L18 -41 Z",
-  legL: "M-11 -24 Q-12 -12 -13 0",
-  legR: "M11 -24 Q12 -12 13 0",
-  armsDown: "M-16 -74 Q-23 -60 -26 -42 M16 -74 Q23 -60 26 -42",
-  armsUp: "M-16 -74 Q-26 -84 -30 -102 M16 -74 Q26 -84 30 -102",
-  point: "M-15 -74 Q-21 -92 -19 -110 L-19 -117 M15 -74 Q21 -92 19 -110 L19 -117",
+type Part = { tag: "path" | "circle" | "txt"; p: string; cls: string; a: number; b: number; r?: number };
+const figure = (name: string, t: number, k: number, shirt: string, sock: string, dur = 0.5, messi = false) => {
+  const q = dur / 5;
+  const parts: Part[] = [
+    { tag: "path", p: "legL", cls: "ink", a: 0, b: q },
+    { tag: "path", p: "legR", cls: "ink", a: 0, b: q },
+    { tag: "path", p: "sockL", cls: `${sock} sock`, a: q * 0.5, b: q },
+    { tag: "path", p: "sockR", cls: `${sock} sock`, a: q * 0.5, b: q },
+    { tag: "path", p: "bootL", cls: "ink boot", a: q, b: q },
+    { tag: "path", p: "bootR", cls: "ink boot", a: q, b: q },
+    { tag: "path", p: "shorts", cls: "ink fill", a: q, b: q },
+    { tag: "path", p: "shirt", cls: `${shirt} fill`, a: 2 * q, b: 1.5 * q },
+    ...(messi ? [{ tag: "txt", p: "txt", cls: "", a: 4 * q, b: q } as Part] : []),
+    { tag: "path", p: "armL", cls: "ink", a: 3 * q, b: q },
+    { tag: "path", p: "armR", cls: "ink", a: 3 * q, b: q },
+    ...(messi ? [{ tag: "path", p: "band", cls: "yellow band", a: 4 * q, b: q * 0.5 } as Part] : []),
+    { tag: "circle", p: "handL", cls: "ink fill hand", a: 4 * q, b: q * 0.5, r: 1.4 * k },
+    { tag: "circle", p: "handR", cls: "ink fill hand", a: 4 * q, b: q * 0.5, r: 1.4 * k },
+    { tag: "circle", p: "head", cls: "ink fill", a: 3.5 * q, b: q, r: 7.3 * k },
+    { tag: "path", p: "hair", cls: "ink thin", a: 4 * q, b: q },
+  ];
+  return { name, k, parts: parts.map((x) => ({ ...x, w: `${(t + x.a).toFixed(2)} ${(t + x.a + x.b).toFixed(2)}` })) };
 };
-const LEO = {
-  shirt: "M-18 -75 Q0 -80 18 -75 L21 -42 Q0 -38 -21 -42 Z",
-  shorts: "M-20 -42 L-20 -27 L-3 -27 L0 -33 L3 -27 L20 -27 L20 -42 Z",
-  legL: "M-11 -27 Q-12 -14 -13 0 L-17 0",
-  legR: "M11 -27 Q12 -14 13 0 L17 0",
-  armsDown: "M-18 -73 Q-25 -59 -26 -44 M18 -73 Q25 -59 26 -44",
-  point: "M-18 -73 Q-31 -80 -26 -98 L-25 -110 M18 -73 Q31 -80 26 -98 L25 -110",
-  hair: "M-9.5 -86 Q-11 -99 -1 -99.5 Q9 -100 10 -88 Q9 -84 7 -82",
-  strands: "M-6 -97 Q-2 -90 -4 -82 M1 -99 Q3 -90 1 -80 M6 -96 Q8 -89 5 -81",
-  ear: "M-9 -88 Q-12 -87 -10 -84 M9 -88 Q12 -87 10 -84",
-};
-const wall = [236, 254, 272, 290];
+const FIGS = [
+  figure("keeper", 21.1, KEEPER_K, "yellow", "yellow"),
+  ...WALL.map((_, i) => figure(`wall${i}`, 21.2 + i * 0.1, WALL_K, "cyan", "cyan", 0.4)),
+];
+const MATE_FIGS = MATES.map((m, i) => figure(m.name, 25.0 + i * 0.12, m.k, "pink", "pink", 0.35));
+const MESSI = figure("messi", 21.4, MESSI_K, "pink", "pink", 0.9, true);
 const net: string[] = [];
 for (let x = 262; x <= 358; x += 12) net.push(`M${x} 188V238`);
 for (let y = 196; y <= 236; y += 10) net.push(`M262 ${y}H358`);
@@ -197,53 +206,45 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
           <g class="net" {...O("21.0 21.5")}><path class="ink faint" d={net.join("")} /></g>
           <path class="ink" {...S("20.6 21.2")} d="M250 238L250 176L370 176L370 238" />
           <path class="ink thin" {...S("20.9 21.3")} d="M250 176L262 188L358 188L370 176M262 188V238M358 188V238" />
-          <g class="keeper">
-            <path class="ink thin" {...S("21.1 21.4")} d={tf(FIG.legL + FIG.legR, 312, 238, 0.5)} />
-            <path class="ink thin fill" {...S("21.1 21.4")} d={tf(FIG.shorts, 312, 238, 0.5)} />
-            <path class="yellow fill" {...S("21.2 21.5")} d={tf(FIG.shirt, 312, 238, 0.5)} />
-            <path class="yellow" {...S("21.3 21.6")} d={tf(FIG.armsUp, 312, 238, 0.5)} />
-            <circle class="ink fill" {...S("21.3 21.6")} cx="312" cy="194" r="4.5" />
-          </g>
-          <g class="wall">
-            {wall.map((x, i) => (
-              <g>
-                <path class="ink thin" {...S(`${(21.2 + i * 0.12).toFixed(2)} ${(21.5 + i * 0.12).toFixed(2)}`)} d={tf(FIG.legL + FIG.legR, x, 266, 0.58)} />
-                <path class="ink thin fill" {...S(`${(21.2 + i * 0.12).toFixed(2)} ${(21.5 + i * 0.12).toFixed(2)}`)} d={tf(FIG.shorts, x, 266, 0.58)} />
-                <path class="cyan fill" {...S(`${(21.25 + i * 0.12).toFixed(2)} ${(21.6 + i * 0.12).toFixed(2)}`)} d={tf(FIG.shirt, x, 266, 0.58)} />
-                <path class="cyan thin" {...S(`${(21.3 + i * 0.12).toFixed(2)} ${(21.6 + i * 0.12).toFixed(2)}`)} d={tf(FIG.armsDown, x, 266, 0.58)} />
-                <circle class="ink fill" {...S(`${(21.3 + i * 0.12).toFixed(2)} ${(21.6 + i * 0.12).toFixed(2)}`)} cx={x} cy={266 - 88 * 0.58} r="5.2" />
-              </g>
-            ))}
-          </g>
-          <path class="trail flight" pathLength="1" d="M127 320Q200 110 258 186" />
-          <g class="messi" transform="translate(104 326)">
-            <g class="kick"><path class="ink" {...S("21.4 21.8")} d={LEO.legL} /></g>
-            <path class="ink" {...S("21.4 21.8")} d={LEO.legR} />
-            <path class="ink fill" {...S("21.5 21.9")} d={LEO.shorts} />
-            <path class="pink fill" {...S("21.6 22.1")} d={LEO.shirt} />
-            <g {...O("21.9 22.2")}>
-              <text class="t name" x="0" y="-64" text-anchor="middle">MESSI</text>
-              <text class="t num" x="0" y="-47" text-anchor="middle">10</text>
+          {FIGS.map((f) => (
+            <g class="fig" data-fig={f.name} style={`--k:${f.k}`}>
+              {f.parts.map((x) =>
+                x.tag === "txt" ? (
+                  <g data-p="txt" {...O(x.w)}>
+                    <text class="t name" x="0" y="-20" text-anchor="middle">MESSI</text>
+                    <text class="t num" x="0" y="-6" text-anchor="middle">10</text>
+                  </g>
+                ) : x.tag === "circle" ? (
+                  <circle data-p={x.p} class={x.cls} r={x.r} {...S(x.w)} />
+                ) : (
+                  <path data-p={x.p} class={x.cls} {...S(x.w)} />
+                ),
+              )}
             </g>
-            <g class="arms-d">
-              <path class="pink" {...S("21.8 22.1")} d={LEO.armsDown} />
-              <path class="yellow band" {...S("22.0 22.2")} d="M-24.5 -64L-18.5 -63" />
-            </g>
-            <g class="arms-u" style="opacity:0">
-              <path class="pink" d={LEO.point} />
-              <path class="yellow band" d="M-29.5 -86L-23.5 -83" />
-            </g>
-            <circle class="ink fill" {...S("21.9 22.2")} cx="0" cy="-88" r="9" />
-            <path class="ink thin" {...S("22.0 22.3")} d={LEO.hair} />
-            <path class="ink thin" {...S("22.1 22.3")} d={LEO.ear} />
-            <path class="faint" {...S("22.1 22.4")} d={LEO.strands} />
-          </g>
+          ))}
+          <path class="trail flight" pathLength="1" d="M126 318C150 165 300 118 355 190" />
           <g {...O("22.0 22.3")}>
-            <g class="ball" transform="translate(127 320)">
-              <circle class="ink fill" r="6" />
-              <path class="ink thin" d="M-2.5 -1.5L0 -3.5L2.5 -1.5L1.6 1.8L-1.6 1.8Z" />
+            <g class="ball" transform="translate(126 318)">
+              <circle class="ink fill" r="5.5" />
+              <path class="ink thin spin" d="M-2.3 -1.4L0 -3.2L2.3 -1.4L1.5 1.7L-1.5 1.7Z" />
             </g>
           </g>
+          {[...MATE_FIGS, MESSI].map((f) => (
+            <g class="fig" data-fig={f.name} style={`--k:${f.k}`}>
+              {f.parts.map((x) =>
+                x.tag === "txt" ? (
+                  <g data-p="txt" {...O(x.w)}>
+                    <text class="t name" x="0" y="-20" text-anchor="middle">MESSI</text>
+                    <text class="t num" x="0" y="-6" text-anchor="middle">10</text>
+                  </g>
+                ) : x.tag === "circle" ? (
+                  <circle data-p={x.p} class={x.cls} r={x.r} {...S(x.w)} />
+                ) : (
+                  <path data-p={x.p} class={x.cls} {...S(x.w)} />
+                ),
+              )}
+            </g>
+          ))}
           <text class="t goal" x="310" y="164" text-anchor="middle" style="opacity:0">GOAL</text>
         </g>
       </g>
@@ -262,6 +263,10 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
     strokeAt, fadeAt, span, clamp, captionAt, hash, PRICES, HIST, GOAL_I, priceAt, chartPoint, orbitPoint,
     ROOF, resample, lerpPts, toPath,
   } from "../lib/sketch";
+  import {
+    type Pose, geo, mix, keys, stride, MESSI_K, BALL, RUN_FROM, PLANT, READY, KICK, SPREAD,
+    KEEPER_K, KEEPER, WALL_K, WALL, wallPose, MATES, HUG, CHEER,
+  } from "../lib/figure";
 
   const q = <T extends Element>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
   const svg = document.querySelector<SVGSVGElement>(".anim .sketch");
@@ -302,13 +307,26 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
     const roof = q<SVGPathElement>(".roof", svg);
     const football = q<SVGGElement>(".football", svg);
     const net = q<SVGGElement>(".net", svg);
-    const keeper = q<SVGGElement>(".keeper", svg);
-    const wallG = q<SVGGElement>(".wall", svg);
-    const messi = q<SVGGElement>(".messi", svg);
-    const kick = q<SVGGElement>(".kick", svg);
-    const armsD = q<SVGGElement>(".arms-d", svg);
-    const armsU = q<SVGGElement>(".arms-u", svg);
     const ball = q<SVGGElement>(".ball", svg);
+    const spin = q<SVGPathElement>(".spin", svg);
+    const figs = new Map<string, Record<string, SVGElement>>();
+    for (const g of all<SVGGElement>("[data-fig]")) {
+      const m: Record<string, SVGElement> = {};
+      g.querySelectorAll<SVGElement>("[data-p]").forEach((e) => (m[e.dataset.p!] = e));
+      figs.set(g.dataset.fig!, m);
+    }
+    const put = (name: string, p: Pose, k: number, back = true) => {
+      const g = geo(p, k, back);
+      const m = figs.get(name)!;
+      for (const key in g.d) m[key]?.setAttribute("d", g.d[key as keyof typeof g.d]);
+      m.head.setAttribute("cx", g.head[0].toFixed(1));
+      m.head.setAttribute("cy", g.head[1].toFixed(1));
+      ["handL", "handR"].forEach((h, i) => {
+        m[h].setAttribute("cx", g.hands[i][0].toFixed(1));
+        m[h].setAttribute("cy", g.hands[i][1].toFixed(1));
+      });
+      m.txt?.setAttribute("transform", g.txt);
+    };
     const flight = q<SVGPathElement>(".flight", svg);
     const goalText = q<SVGTextElement>(".goal", svg);
     const score = q<SVGTextElement>(".score", svg);
@@ -398,8 +416,9 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
       roof.style.strokeDashoffset = String(1 - span(t, 16.3, 16.8));
     };
 
+    const GOAL = 24.55;
     const nAt = (t: number) =>
-      t < 18 ? HIST : t < 24 ? HIST + ((GOAL_I - HIST) * (t - 18)) / 6 : GOAL_I + (PRICES.length - 1 - GOAL_I) * clamp((t - 24) / 0.7);
+      t < 18 ? HIST : t < GOAL ? HIST + ((GOAL_I - HIST) * (t - 18)) / (GOAL - 18) : GOAL_I + (PRICES.length - 1 - GOAL_I) * clamp((t - GOAL) / 0.7);
 
     const kalshi = (t: number) => {
       const n = nAt(t);
@@ -417,7 +436,7 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
       setText(no, `NO ${100 - cur}¢`);
       const v = 1200 + Math.round(((n - HIST) / (PRICES.length - 1 - HIST)) * 1258);
       setText(vol, `vol ${(v * 100).toLocaleString("en-US")}`);
-      up.style.opacity = t >= 24.7 && t < 25.8 && Math.floor(t * 4) % 2 === 0 ? "1" : "0";
+      up.style.opacity = t >= GOAL + 0.7 && t < GOAL + 1.9 && Math.floor(t * 4) % 2 === 0 ? "1" : "0";
       const z = span(t, 20.0, 21.0);
       card.setAttribute("transform", z ? `translate(${(4 * z).toFixed(2)} ${(6 * z).toFixed(2)}) scale(${(1 - 0.5 * z).toFixed(4)})` : "");
       const fs = (13 + 9 * z).toFixed(1);
@@ -427,33 +446,57 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
       up.style.fontSize = (11 + 9 * z).toFixed(1) + "px";
     };
 
+    const easeIO = (v: number) => v * v * (3 - 2 * v);
+    const flen = flight.getTotalLength();
     const freeKick = (t: number) => {
-      const hop = 8 * Math.sin(Math.PI * clamp((t - 24.3) / 0.4));
-      messi.setAttribute("transform", `translate(${(104 + 14 * span(t, 22.5, 22.95)).toFixed(1)} ${(326 - 6 * span(t, 22.5, 22.95) - hop).toFixed(1)})`);
-      kick.setAttribute("transform", `rotate(${(-45 * (span(t, 22.75, 22.98) - span(t, 23.05, 23.45)) + 18 * span(t, 22.55, 22.75) * (1 - span(t, 22.75, 22.9))).toFixed(1)} -11 -27)`);
-      const c = span(t, 24.3, 24.5);
-      armsD.style.opacity = String(1 - c);
-      armsU.style.opacity = String(c);
-      const p = clamp(t - 23.0);
-      let x = (1 - p) ** 2 * 127 + 2 * (1 - p) * p * 200 + p * p * 258;
-      let y = (1 - p) ** 2 * 320 + 2 * (1 - p) * p * 110 + p * p * 186;
-      const drop = span(t, 24.0, 24.4);
-      x += 6 * drop;
-      y += 46 * drop;
+      let m: Pose;
+      if (t < 22.7) m = READY;
+      else if (t < 23.55) {
+        const q = (t - 22.7) / 0.85;
+        m = stride(q * 3 * Math.PI, RUN_FROM[0] + (PLANT[0] - RUN_FROM[0]) * q, RUN_FROM[1] + (PLANT[1] - RUN_FROM[1]) * q, -4);
+        if (q < 0.15) m = mix(READY, m, q / 0.15);
+      } else if (t < 24.75) m = keys(t, KICK, easeIO);
+      else {
+        const q = clamp((t - 24.75) / 2.1);
+        const e = 1 - (1 - q) ** 2;
+        const run = stride(34 * e, PLANT[0] + 4 + (332 - PLANT[0] - 4) * e, PLANT[1] + 2 * q, 7 * (1 - q));
+        m = mix(mix(KICK[KICK.length - 1][1], run, span(t, 24.75, 24.95)), SPREAD as Pose, span(t, 24.85, 25.2));
+      }
+      put("messi", m, MESSI_K);
+
+      for (let i = 0; i < WALL.length; i++) {
+        const jt = clamp((t - 23.72 - i * 0.03) / 0.5);
+        put(`wall${i}`, wallPose(WALL[i], Math.sin(Math.PI * jt)), WALL_K, false);
+      }
+      put("keeper", keys(t, KEEPER, easeIO), KEEPER_K, false);
+
+      MATES.forEach((mt, i) => {
+        const q = clamp((t - 25.1 - i * 0.1) / 1.7);
+        const e = 1 - (1 - q) ** 1.6;
+        const run = stride(30 * e + i, mt.from[0] + (mt.to[0] - mt.from[0]) * e, mt.from[1] + (mt.to[1] - mt.from[1]) * e, 6 * (1 - q));
+        put(mt.name, mix(run, (i ? CHEER : HUG) as Pose, span(q, 0.7, 0.95)), mt.k);
+      });
+
+      const p = clamp((t - 23.7) / (GOAL - 23.7));
+      let [x, y] = BALL;
+      if (t >= 23.7) {
+        const pt = flight.getPointAtLength(p * flen);
+        const drop = span(t, GOAL, GOAL + 0.4);
+        x = pt.x - 5 * drop;
+        y = pt.y + 44 * drop * drop;
+      }
       ball.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1 - 0.5 * p).toFixed(3)})`);
+      spin.setAttribute("transform", `rotate(${(-900 * p).toFixed(0)})`);
       flight.style.strokeDashoffset = String(1 - p);
-      flight.style.opacity = String(t < 23 ? 0 : 0.45 * (1 - span(t, 24.6, 25.2)));
-      wallG.setAttribute("transform", `translate(0 ${(-10 * Math.sin(Math.PI * clamp((t - 23.0) / 0.45))).toFixed(1)})`);
-      const d = span(t, 23.35, 23.85);
-      keeper.setAttribute("transform", `rotate(${(-70 * d).toFixed(1)} 312 238) translate(${(-14 * d).toFixed(1)} ${(-6 * d).toFixed(1)})`);
-      const k = Math.max(0, t - 24);
-      const amp = t < 24 ? 0 : 3 * Math.exp(-3 * k) * Math.sin(18 * k);
+      flight.style.opacity = String(t < 23.7 ? 0 : 0.45 * (1 - span(t, GOAL + 0.1, GOAL + 0.8)));
+      const k = Math.max(0, t - GOAL);
+      const amp = t < GOAL ? 0 : 3 * Math.exp(-3 * k) * Math.sin(18 * k);
       net.setAttribute("transform", `translate(${(amp * 0.6).toFixed(2)} ${amp.toFixed(2)})`);
-      goalText.style.opacity = t >= 24 && t < 25.4 && Math.floor(t * 5) % 2 === 0 ? "1" : "0";
-      setText(score, t >= 24 ? "MIA 2–1 CAZ" : "MIA 1–1 CAZ");
+      goalText.style.opacity = t >= GOAL && t < GOAL + 1.3 && Math.floor(t * 5) % 2 === 0 ? "1" : "0";
+      setText(score, t >= GOAL ? "MIA 2–1 CAZ" : "MIA 1–1 CAZ");
     };
 
-    const DUST = 25.8;
+    const DUST = 27.3;
     type Mote = { el: SVGCircleElement; x: number; y: number; vx: number; vy: number };
     let motes: Mote[] | null = null;
     const hidden = (el: Element) => {
@@ -741,6 +784,25 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
     font-size: 6.5px;
     font-weight: 700;
     letter-spacing: 0.02em;
+  }
+  .fig path,
+  .fig circle {
+    stroke-width: calc(1.5px * var(--k));
+  }
+  .fig .sock {
+    stroke-width: calc(2.4px * var(--k));
+  }
+  .fig .boot {
+    stroke-width: calc(3px * var(--k));
+  }
+  .fig .thin {
+    stroke-width: calc(1px * var(--k));
+  }
+  .fig .hand {
+    fill: var(--ink);
+  }
+  .fig .band {
+    stroke-width: calc(3px * var(--k));
   }
   .band {
     stroke-width: 3;
