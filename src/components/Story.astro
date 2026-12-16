@@ -160,7 +160,23 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     </svg>
   </div>
   <div class="cap label">{captionAt(REST)}</div>
-  <div class="done off" aria-hidden="true"><span class="ok">✓</span> run successful <span class="ps">· exit 0</span><span class="cursor"></span></div>
+  <div class="done off" aria-live="polite"><span class="ok">✓</span> run successful <span class="ps">· exit 0</span></div>
+  <form class="rerun off">
+    <label>
+      <span class="ps">$</span>
+      <input
+        type="text"
+        name="cmd"
+        placeholder="go run mauricio.go"
+        aria-label="Run it again: press Enter or type go run mauricio.go"
+        autocomplete="off"
+        autocapitalize="off"
+        spellcheck="false"
+        enterkeyhint="go"
+      />
+    </label>
+    <div class="hint" aria-live="polite"></div>
+  </form>
 </figure>
 
 <script>
@@ -172,9 +188,10 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
   const cmd = document.querySelector<HTMLElement>(".win .cmd");
   const cursor = document.querySelector<HTMLElement>(".win .prompt .cursor");
   const done = document.querySelector<HTMLElement>(".win .done");
+  const form = document.querySelector<HTMLFormElement>(".win .rerun");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (svg && cap && cmd && cursor && done) {
+  if (svg && cap && cmd && cursor && done && form) {
     const all = <T extends Element>(s: string) => [...svg.querySelectorAll<T>(s)];
     const strokes = all<SVGElement>("[data-d]").map((el) => ({ el, d: el.dataset.d!, u: el.dataset.u }));
     const fades = all<SVGElement>("[data-o]").map((el) => ({ el, o: el.dataset.o! }));
@@ -306,49 +323,78 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
 
     const BOOT = 2.0;
     const SPEED = 0.75;
-    const HOLD = 4.0;
-    const LOOP = BOOT + CYCLE / SPEED + HOLD;
+    const KALSHI_DONE = 22.9;
+    const RUN = BOOT + KALSHI_DONE / SPEED;
     const line = cmd.textContent ?? "";
+    const input = form.elements.namedItem("cmd") as HTMLInputElement;
+    const hint = q<HTMLElement>(".hint", form);
     let visible = true;
-    let start = performance.now();
+    let running = false;
+    let start = 0;
     let stoppedAt = 0;
     let raf = 0;
 
-    const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
-      const e = ((now - start) / 1000) % LOOP;
-      const blink = Math.floor(e * 2.5) % 2 === 1;
-      const end = e > LOOP - HOLD;
-      setText(cmd, line.slice(0, Math.floor(clamp((e - 0.3) / 1.1) * line.length)));
-      cursor.classList.toggle("off", e > BOOT || blink);
-      done.classList.toggle("off", !end);
-      done.classList.toggle("blink", blink);
-      render(e < BOOT ? 0 : end ? CYCLE : (e - BOOT) * SPEED);
-    };
-    const run = () => {
-      if (raf || !visible || document.hidden || reduced.matches) return;
-      if (stoppedAt) start += performance.now() - stoppedAt;
-      stoppedAt = 0;
-      raf = requestAnimationFrame(tick);
-    };
     const stop = () => {
       if (!raf) return;
       cancelAnimationFrame(raf);
       raf = 0;
       stoppedAt = performance.now();
     };
+    const finish = () => {
+      stop();
+      running = false;
+      render(KALSHI_DONE);
+      cursor.classList.add("off");
+      done.classList.remove("off");
+      form.classList.remove("off");
+    };
+    const tick = (now: number) => {
+      const e = (now - start) / 1000;
+      if (e >= RUN) return finish();
+      raf = requestAnimationFrame(tick);
+      setText(cmd, line.slice(0, Math.floor(clamp((e - 0.3) / 1.1) * line.length)));
+      cursor.classList.toggle("off", e > BOOT || Math.floor(e * 2.5) % 2 === 1);
+      render(e < BOOT ? 0 : (e - BOOT) * SPEED);
+    };
+    const run = () => {
+      if (raf || !running || !visible || document.hidden) return;
+      if (stoppedAt) start += performance.now() - stoppedAt;
+      stoppedAt = 0;
+      raf = requestAnimationFrame(tick);
+    };
+    const play = () => {
+      stop();
+      stoppedAt = 0;
+      start = performance.now();
+      running = true;
+      done.classList.add("off");
+      form.classList.add("off");
+      setText(cmd, "");
+      render(0);
+      run();
+    };
+
+    form.addEventListener("submit", (ev) => {
+      ev.preventDefault();
+      const v = input.value.trim().replace(/\s+/g, " ");
+      if (v && !/^(go run (\.\/)?mauricio\.go|\.\/mauricio)$/.test(v)) {
+        hint.textContent = `command not found: ${v.slice(0, 24)} · try go run mauricio.go`;
+        input.select();
+        return;
+      }
+      hint.textContent = "";
+      input.value = "";
+      input.blur();
+      play();
+    });
 
     new IntersectionObserver(([e]) => {
       visible = e.isIntersecting;
       visible ? run() : stop();
     }).observe(svg);
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : run()));
-    reduced.addEventListener("change", () => (reduced.matches ? stop() : run()));
-    if (!reduced.matches) {
-      setText(cmd, "");
-      render(0);
-    }
-    run();
+    if (reduced.matches) form.classList.remove("off");
+    else play();
   }
 </script>
 
@@ -373,8 +419,7 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     vertical-align: -0.2em;
     background: var(--fg);
   }
-  .cursor.off,
-  .done.blink .cursor {
+  .cursor.off {
     visibility: hidden;
   }
   .done {
@@ -383,8 +428,53 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     font-size: 13px;
     color: var(--fg);
   }
-  .done.off {
-    visibility: hidden;
+  .done.off,
+  .rerun.off {
+    display: none;
+  }
+  .rerun {
+    margin: 0;
+    font-size: 13px;
+  }
+  .rerun label {
+    display: flex;
+    align-items: center;
+    gap: 1ch;
+    min-height: 32px;
+    cursor: text;
+  }
+  .rerun input {
+    flex: 1;
+    min-width: 0;
+    max-width: 24ch;
+    padding: 2px 0;
+    font: inherit;
+    color: var(--fg);
+    caret-color: var(--fg);
+    background: none;
+    border: 0;
+    border-bottom: 1px dashed var(--hair);
+    border-radius: 0;
+    outline: none;
+  }
+  .rerun input::placeholder {
+    color: var(--muted);
+    opacity: 1;
+  }
+  .rerun input:focus {
+    border-bottom: 1px solid var(--fg);
+  }
+  .hint {
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .hint:empty {
+    display: none;
+  }
+  @media (pointer: coarse) {
+    .rerun input {
+      font-size: 16px;
+    }
   }
   .ok {
     color: #0b7f90;
