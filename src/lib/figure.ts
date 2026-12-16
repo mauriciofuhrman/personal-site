@@ -135,12 +135,17 @@ export const KICK: [number, Pose][] = [
 export const SPREAD = { ul: -100, al: -112, ur: 100, ar: 112 };
 
 export const KEEPER_K = 0.55;
-export const KEEPER: [number, Pose][] = [
+const KEEPER_R: [number, Pose][] = [
   [23.7, pose({ x: 318, y: 222, tl: -14, sl: 8, tr: 14, sr: -8, ul: -42, al: -22, ur: 42, ar: 22 })],
   [24.05, pose({ x: 324, y: 221, tl: -16, sl: 10, tr: 12, sr: -10, ul: -46, al: -26, ur: 46, ar: 26 })],
   [24.55, pose({ x: 340, y: 207, lean: 66, head: -6, tl: -72, sl: -60, tr: -58, sr: -50, ul: 108, al: 112, ur: 120, ar: 116 })],
   [24.95, pose({ x: 346, y: 230, lean: 88, head: -4, tl: -92, sl: -84, tr: -80, sr: -76, ul: 96, al: 100, ur: 104, ar: 102 })],
 ];
+const flip = (p: Pose, cx: number): Pose => ({
+  x: 2 * cx - p.x, y: p.y, lean: -p.lean, head: -(p.head ?? 0),
+  tl: -p.tr, sl: -p.sr, tr: -p.tl, sr: -p.sl, ul: -p.ur, al: -p.ar, ur: -p.ul, ar: -p.al,
+});
+export const KEEPER: [number, Pose][] = KEEPER_R.map(([t, p]) => [t, flip(p, 312)]);
 
 export const WALL_K = 0.6;
 export const WALL = [236, 254, 272, 290];

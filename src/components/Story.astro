@@ -222,7 +222,7 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
               )}
             </g>
           ))}
-          <path class="trail flight" pathLength="1" d="M126 318C150 165 300 118 355 190" />
+          <path class="trail flight" pathLength="1" d="M126 318C140 170 228 128 264 190" />
           <g {...O("22.0 22.3")}>
             <g class="ball" transform="translate(126 318)">
               <circle class="ink fill" r="5.5" />
@@ -482,7 +482,7 @@ for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 
       if (t >= 23.7) {
         const pt = flight.getPointAtLength(p * flen);
         const drop = span(t, GOAL, GOAL + 0.4);
-        x = pt.x - 5 * drop;
+        x = pt.x + 5 * drop;
         y = pt.y + 44 * drop * drop;
       }
       ball.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1 - 0.5 * p).toFixed(3)})`);
