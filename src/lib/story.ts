@@ -51,52 +51,6 @@ const stars = (g: Grid, t: number, density = 0.035) => {
 
 const GROUND = H - 1;
 
-const ROCKET = [" /\\ ", " || ", " || ", " || ", " || ", " || ", "/||\\"];
-
-const launch: Scene = {
-  dur: 4.8,
-  caption: "t-0 · liftoff",
-  draw(g, t) {
-    stars(g, t, 0.02);
-    text(g, 0, GROUND, "_".repeat(W));
-    const rx = 18;
-    const lift = t < 1.3 ? 0 : 2.6 * (t - 1.3) ** 2;
-    const top = GROUND - ROCKET.length - lift;
-    const bottom = top + ROCKET.length - 1;
-
-    for (let y = GROUND - 9; y < GROUND; y++) put(g, 14, y, "H");
-    put(g, 13, GROUND - 1, "/");
-    put(g, 15, GROUND - 1, "\\");
-    if (t < 1.0) text(g, 15, GROUND - 6, "===");
-    else if (t < 1.3) text(g, 15, GROUND - 6, "=");
-
-    if (t > 0.9) {
-      const w = Math.min(15, (t - 0.9) * 9);
-      for (let row = 0; row < 3; row++) {
-        const rw = w * (1 - row * 0.3);
-        for (let x = -rw; x <= rw; x++) {
-          const edge = Math.abs(x) / Math.max(1, rw);
-          if (hash(Math.round(x), row, Math.floor(t * 6)) > edge * 0.9)
-            put(g, rx + 1.5 + x, GROUND - 1 - row, "oO@0"[Math.floor(hash(Math.round(x), row, 3) * 4)]);
-        }
-      }
-    }
-
-    if (t > 0.7) {
-      for (let y = bottom + 1; y < GROUND - 1 && y < H; y++) {
-        const d = y - bottom;
-        const c = d === 1 ? ["VV", "vv", "WW"][Math.floor(t * 12) % 3] : d < 4 ? "||" : d < 7 ? "::" : "..";
-        if (d < 10 || hash(d, 1, Math.floor(t * 8)) < 0.5) text(g, rx + 1, y, c);
-      }
-    }
-
-    solid(g, rx, top, ROCKET);
-
-    const cd = t < 0.4 ? "T-3" : t < 0.8 ? "T-2" : t < 1.2 ? "T-1" : t < 2.8 ? "LIFTOFF" : "";
-    text(g, 1, 1, cd);
-  },
-};
-
 const earth = (g: Grid, t: number) => {
   const cx = W / 2;
   const cy = H + 26;
@@ -257,7 +211,7 @@ const kalshi: Scene = {
   },
 };
 
-export const SCENES: Scene[] = [launch, orbit, goldman, kalshi];
+export const SCENES: Scene[] = [orbit, goldman, kalshi];
 export const TOTAL = SCENES.reduce((s, sc) => s + sc.dur - TR, 0);
 
 const render = (scene: Scene, t: number) => {
