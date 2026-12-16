@@ -1,5 +1,5 @@
 ---
-import { REST, strokeAt, fadeAt, captionAt, ORBIT, CHART } from "../lib/sketch";
+import { REST, strokeAt, fadeAt, captionAt, ORBIT, CHART, hash } from "../lib/sketch";
 
 const S = (d: string, u?: string) => ({
   pathLength: 1,
@@ -19,6 +19,11 @@ const skyline = [
   [14, 38, 196], [38, 60, 176], [60, 90, 204], [136, 162, 72], [162, 186, 168],
   [186, 206, 198], [206, 230, 150], [230, 252, 206], [252, 274, 186], [274, 300, 214],
 ];
+const jit = (i: number, k: number) => ((hash(i, k, 7) - 0.5) * 2.4).toFixed(1);
+const wobbly = ([l, r, top]: number[], i: number) =>
+  `M${l} 250C${l + +jit(i, 1)} ${(250 + top) / 2} ${l + +jit(i, 2)} ${top + 12} ${l + +jit(i, 3)} ${top}` +
+  `C${l + (r - l) / 3} ${top + +jit(i, 4)} ${r - (r - l) / 3} ${top + +jit(i, 5)} ${r} ${top + +jit(i, 6)}` +
+  `C${r + +jit(i, 7)} ${top + 12} ${r + +jit(i, 8)} ${(250 + top) / 2} ${r} 250`;
 const lit: [number, number][] = [];
 for (const [l, r, top] of [...skyline, [90, 134, 96]])
   for (let y = top + 10; y < 244; y += 12)
@@ -37,13 +42,9 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
   <div class="anim">
     <svg class="sketch" viewBox="0 0 400 326" aria-hidden="true">
       <defs>
-        <filter id="pencil" x="-5%" y="-5%" width="110%" height="110%">
-          <feTurbulence type="fractalNoise" baseFrequency="0.018" numOctaves="1" seed="1" />
-          <feDisplacementMap in="SourceGraphic" scale="2.6" />
-        </filter>
         <clipPath id="earth-clip"><circle cx="200" cy="560" r="299" /></clipPath>
       </defs>
-      <g filter="url(#pencil)">
+      <g>
         <g class="stars">
           {stars.map(([x, y, r]) => <circle class="star" cx={x} cy={y} r={r} />)}
           {crosses.map(([x, y]) => <path class="star" d={`M${x - 3} ${y}h6M${x} ${y - 3}v6`} />)}
@@ -115,7 +116,7 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
         <path class="ink thin" {...S("12.2 12.8", "16.9 17.4")} d="M10 32c120-1 260 1 380 0" />
         <path class="ink thin" {...S("12.2 12.7", "16.9 17.3")} d="M168 166c-12 0-14-12-4-15 0-12 18-14 22-5 7-6 19-1 17 7 9 2 9 13-2 13zM40 182c-10 0-12-10-3-13 1-10 15-11 19-4 6-5 16-1 14 6 8 2 7 11-2 11z" />
         {skyline.map(([l, r, top], i) => (
-          <path class="ink thin fill" {...S(`${(12.3 + i * 0.09).toFixed(2)} ${(12.9 + i * 0.09).toFixed(2)}`, "16.9 17.3")} d={`M${l} 250V${top}h${r - l}V250`} />
+          <path class="ink thin fill" {...S(`${(12.3 + i * 0.09).toFixed(2)} ${(12.9 + i * 0.09).toFixed(2)}`, "16.9 17.3")} d={wobbly([l, r, top], i)} />
         ))}
         <path class="ink fill" {...S("12.6 13.6", "16.9 17.4")} d="M90 250V98l9-12h26l9 12v152" />
         <path class="cyan thin" {...S("13.4 14.0", "16.9 17.3")} d="M100 96v150M112 90v156M124 96v150M146 80v166M154 80v166" />
@@ -202,7 +203,6 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     const flame = q<SVGGElement>(".flame", svg);
     const trail = q<SVGPathElement>(".trail", svg);
     const count = q<SVGTextElement>(".count", svg);
-    const turb = q<SVGElement>("feTurbulence", svg);
     const land = q<SVGGElement>(".land", svg);
     const stage = q<SVGGElement>(".stage", svg);
     const sat = q<SVGGElement>(".sat", svg);
@@ -313,7 +313,6 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
       }
       for (const f of fades) f.el.style.opacity = String(fadeAt(t, f.o));
       stars.forEach((el, i) => (el.style.opacity = String(0.55 + 0.45 * Math.sin(t * 2.3 + i * 1.7))));
-      turb.setAttribute("seed", String(1 + (Math.floor(t * 8) % 4)));
       launch(t);
       orbit(t);
       goldman(t);
@@ -322,7 +321,7 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     };
 
     const BOOT = 2.0;
-    const SPEED = 0.75;
+    const SPEED = 0.87;
     const KALSHI_DONE = 22.9;
     const RUN = BOOT + KALSHI_DONE / SPEED;
     const line = cmd.textContent ?? "";
