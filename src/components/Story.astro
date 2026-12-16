@@ -1,11 +1,11 @@
 ---
-import { REST, strokeAt, fadeAt, captionAt, ORBIT, CHART, hash } from "../lib/sketch";
+import { REST, strokeAt, fadeAt, captionAt, ORBIT, CHART, hash, priceY, SKYLINE } from "../lib/sketch";
 
 const S = (d: string, u?: string) => ({
   pathLength: 1,
   "data-d": d,
   "data-u": u,
-  style: `stroke-dashoffset:${strokeAt(REST, d, u)};fill-opacity:${1 - strokeAt(REST, d, u)}`,
+  style: `stroke-dashoffset:${strokeAt(REST, d, u)};fill-opacity:${1 - strokeAt(REST, d, u)}${strokeAt(REST, d, u) > 0.999 ? ";visibility:hidden" : ""}`,
 });
 const O = (o: string) => ({ "data-o": o, style: `opacity:${fadeAt(REST, o)}` });
 
@@ -15,10 +15,7 @@ const stars = [
 ];
 const crosses = [[134, 132], [232, 18], [352, 266], [48, 250]];
 
-const skyline = [
-  [14, 38, 196], [38, 60, 176], [60, 90, 204], [136, 162, 72], [162, 186, 168],
-  [186, 206, 198], [206, 230, 150], [230, 252, 206], [252, 274, 186], [274, 300, 214],
-];
+const skyline = SKYLINE;
 const jit = (i: number, k: number) => ((hash(i, k, 7) - 0.5) * 2.4).toFixed(1);
 const wobbly = ([l, r, top]: number[], i: number) =>
   `M${l} 250C${l + +jit(i, 1)} ${(250 + top) / 2} ${l + +jit(i, 2)} ${top + 12} ${l + +jit(i, 3)} ${top}` +
@@ -29,12 +26,40 @@ for (const [l, r, top] of [...skyline, [90, 134, 96]])
   for (let y = top + 10; y < 244; y += 12)
     for (let x = l + 5; x < r - 6; x += 8) if (((x * 7 + y * 13) % 23) === 0) lit.push([x, y]);
 const ticker = "goldman sachs · 200 west st · new york · ";
-const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
+const midY = priceY(50);
+
+const tf = (d: string, ox: number, oy: number, k = 1) =>
+  d.replace(/(-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)/g, (_, x, y) => `${(ox + +x * k).toFixed(1)} ${(oy + +y * k).toFixed(1)}`);
+const FIG = {
+  shirt: "M-16 -76 Q0 -81 16 -76 L21 -41 Q0 -37 -21 -41 Z",
+  shorts: "M-18 -41 L-19 -24 L-3 -24 L0 -31 L3 -24 L19 -24 L18 -41 Z",
+  legL: "M-11 -24 Q-12 -12 -13 0",
+  legR: "M11 -24 Q12 -12 13 0",
+  armsDown: "M-16 -74 Q-23 -60 -26 -42 M16 -74 Q23 -60 26 -42",
+  armsUp: "M-16 -74 Q-26 -84 -30 -102 M16 -74 Q26 -84 30 -102",
+  point: "M-15 -74 Q-21 -92 -19 -110 L-19 -117 M15 -74 Q21 -92 19 -110 L19 -117",
+};
+const LEO = {
+  shirt: "M-18 -75 Q0 -80 18 -75 L21 -42 Q0 -38 -21 -42 Z",
+  shorts: "M-20 -42 L-20 -27 L-3 -27 L0 -33 L3 -27 L20 -27 L20 -42 Z",
+  legL: "M-11 -27 Q-12 -14 -13 0 L-17 0",
+  legR: "M11 -27 Q12 -14 13 0 L17 0",
+  armsDown: "M-18 -73 Q-25 -59 -26 -44 M18 -73 Q25 -59 26 -44",
+  point: "M-18 -73 Q-31 -80 -26 -98 L-25 -110 M18 -73 Q31 -80 26 -98 L25 -110",
+  hair: "M-9 -87 Q-10 -99 -2 -100 Q8 -101 10 -90 Q10 -82 6 -79 Q0 -77 -6 -79 Q-10 -82 -9 -87 Z",
+  strands: "M-6 -97 Q-2 -90 -4 -82 M1 -99 Q3 -90 1 -80 M6 -96 Q8 -89 5 -81",
+  ear: "M-9 -88 Q-12 -87 -10 -84 M9 -88 Q12 -87 10 -84",
+};
+const wall = [236, 254, 272, 290];
+const net: string[] = [];
+for (let x = 262; x <= 358; x += 12) net.push(`M${x} 188V238`);
+for (let y = 196; y <= 236; y += 10) net.push(`M262 ${y}H358`);
+for (let y = 186; y <= 236; y += 12) net.push(`M250 ${y - 8}L262 ${y}M370 ${y - 8}L358 ${y}`);
 ---
 
 <figure
   class="win"
-  aria-label="Animation: running mauricio.go draws a rocket that launches and deploys a satellite into orbit, then the Statue of Liberty and Jersey City skyline with the Goldman Sachs tower, then a Kalshi market"
+  aria-label="Animation: running mauricio.go draws a rocket that launches and deploys a satellite into orbit, then the Statue of Liberty and Jersey City skyline with the Goldman Sachs tower, then a Kalshi market on Inter Miami that settles YES as Messi scores his stoppage-time free kick against Cruz Azul and celebrates"
 >
   <div class="prompt" aria-hidden="true">
     <span class="ps">$</span> <span class="cmd">go run mauricio.go</span><span class="cursor"></span>
@@ -44,7 +69,7 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
       <defs>
         <clipPath id="earth-clip"><circle cx="200" cy="560" r="299" /></clipPath>
       </defs>
-      <g>
+      <g class="scene">
         <g class="stars">
           {stars.map(([x, y, r]) => <circle class="star" cx={x} cy={y} r={r} />)}
           {crosses.map(([x, y]) => <path class="star" d={`M${x - 3} ${y}h6M${x} ${y - 3}v6`} />)}
@@ -87,11 +112,11 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
         <text class="t count" x="16" y="24"></text>
 
         <!-- orbit -->
-        <path class="cyan thin" {...S("6.3 7.0", "11.3 11.8")} d="M8 320a312 312 0 0 1 384 0" />
-        <path class="ink fill" {...S("6.0 6.8", "11.4 12.0")} d="M20 322a300 300 0 0 1 360 0" />
+        <path class="cyan thin" {...S("6.3 7.0", "10.9 11.3")} d="M8 320a312 312 0 0 1 384 0" />
+        <path class="ink fill" {...S("6.0 6.8", "11.30 11.31")} d="M20 322a300 300 0 0 1 360 0" />
         <g clip-path="url(#earth-clip)">
           <g class="land">
-            <path class="cyan" {...S("6.6 7.3", "11.4 11.9")} d="M96 304c10-10 28-14 40-6 8 6-2 14 8 18M196 274c14-6 34-4 42 6 6 8-8 12-2 22 4 6 16 4 20 14M300 300c8-8 22-8 28 0" />
+            <path class="cyan" {...S("6.6 7.3", "10.9 11.3")} d="M96 304c10-10 28-14 40-6 8 6-2 14 8 18M196 274c14-6 34-4 42 6 6 8-8 12-2 22 4 6 16 4 20 14M300 300c8-8 22-8 28 0" />
           </g>
         </g>
         <ellipse class="ink faint" {...S("6.5 7.4", "11.4 12.0")} cx={ORBIT.cx} cy={ORBIT.cy} rx={ORBIT.rx} ry={ORBIT.ry} transform={`rotate(${ORBIT.rot} ${ORBIT.cx} ${ORBIT.cy})`} />
@@ -109,6 +134,8 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
         </g>
         <text class="t" x="16" y="24" {...O("8.4 8.6 9.8 10.2")}>SAT SEP</text>
 
+        <path class="ink morph horizon" pathLength="1" d="" style="opacity:0" />
+
         <!-- goldman: liberty and the jersey city skyline -->
         <g {...O("12.3 12.7 16.9 17.3")}>
           <text class="t ticker" y="22">{ticker.repeat(4)}</text>
@@ -121,7 +148,6 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
         <path class="ink fill" {...S("12.6 13.6", "16.9 17.4")} d="M90 250V98l9-12h26l9 12v152" />
         <path class="cyan thin" {...S("13.4 14.0", "16.9 17.3")} d="M100 96v150M112 90v156M124 96v150M146 80v166M154 80v166" />
         <g class="lit">{lit.map(([x, y]) => <rect class="yellow-fill" x={x} y={y - 1.5} width="3" height="3" />)}</g>
-        <path class="ink" {...S("12.0 12.5", "17.0 17.5")} d="M8 250c60-1 150 1 262 0" />
         <path class="cyan thin" {...S("12.3 13.0", "16.9 17.3")} d="M20 262c8-3 16 3 24 0s16 3 24 0M96 268c8-3 16 3 24 0s16 3 24 0M180 262c8-3 16 3 24 0M34 282c8-3 16 3 24 0s16 3 24 0M140 290c8-3 16 3 24 0s16 3 24 0M60 304c8-3 16 3 24 0M200 306c8-3 16 3 24 0" />
         <path class="ink fill" {...S("13.2 13.7", "16.9 17.4")} d="M250 326l6-22h132l6 22" />
         <path class="ink fill" {...S("13.4 13.9", "16.9 17.4")} d="M276 304l8-50h64l8 50z" />
@@ -137,27 +163,91 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
         </g>
 
         <!-- kalshi -->
-        <path class="ink fill" {...S("17.5 18.3", "23.0 23.6")} d="M48 30c72-2 212 1 304-1 2 81-1 190 1 270-93 2-213-1-305 1-2-80 1-190 0-270z" />
-        <path class="ink thin" {...S("18.1 18.5", "23.0 23.4")} d="M48 88c102-2 212 1 304-1" />
-        <circle class="cyan" {...S("18.2 18.5", "23.0 23.3")} cx="71" cy="72" r="5" />
-        <g {...O("18.2 18.6 23.0 23.4")}>
-          <text class="t brand" x="64" y="56">kalshi</text>
-          <text class="t" x="84" y="76">Will Inter Miami win?</text>
-        </g>
-        <path class="ink faint" {...S("18.4 18.9", "23.0 23.4")} d={`M${CHART.x0} ${midY}H${CHART.x1}`} />
-        <g {...O("18.5 18.6 23.0 23.4")}>
+        <g class="card">
+          <path class="ink fill" {...S("17.5 18.3")} d="M48 30c72-2 212 1 304-1 2 81-1 190 1 270-93 2-213-1-305 1-2-80 1-190 0-270z" />
+          <path class="ink thin" {...S("17.9 18.3")} d="M48 88c102-2 212 1 304-1" />
+          <circle class="cyan" {...S("18.0 18.3")} cx="71" cy="72" r="5" />
+          <g {...O("18.0 18.4")}>
+            <text class="t brand" x="64" y="56">kalshi</text>
+            <text class="t q" x="84" y="76">Will Inter Miami win?</text>
+          </g>
+          <path class="ink faint" {...S("18.1 18.5")} d={`M${CHART.x0} ${midY}H${CHART.x1}`} />
           <path class="chart" d="" />
-          <circle class="head" r="3" cx="-10" cy="-10" />
+          <circle class="head" r="3" cx="-10" cy="-10" style="opacity:0" />
+          <path class="cyan" {...S("18.1 18.6")} d="M66 222c40-1 84 1 124 0 1 11-1 22 0 32-40 1-84-1-124 0-1-10 1-21 0-32z" />
+          <path class="orange" {...S("18.25 18.75")} d="M210 222c40 1 84-1 124 0-1 11 1 22 0 32-40-1-84 1-124 0 1-10-1-21 0-32z" />
+          <g {...O("18.3 18.7")}>
+            <text class="t yes" x="128" y="243" text-anchor="middle">YES 44¢</text>
+            <text class="t no" x="272" y="243" text-anchor="middle">NO 56¢</text>
+            <text class="t vol" x="66" y="282">vol 120,000</text>
+          </g>
+          <text class="t up" x="200" y="243" text-anchor="middle" style="opacity:0">▲</text>
+          <path class="ink morph roof" pathLength="1" d="" style="opacity:0" />
         </g>
-        <path class="cyan" {...S("18.8 19.3", "23.0 23.4")} d="M66 222c40-1 84 1 124 0 1 11-1 22 0 32-40 1-84-1-124 0-1-10 1-21 0-32z" />
-        <path class="orange" {...S("18.95 19.45", "23.0 23.4")} d="M210 222c40 1 84-1 124 0-1 11 1 22 0 32-40-1-84 1-124 0 1-10-1-21 0-32z" />
-        <g {...O("19.0 19.4 23.0 23.4")}>
-          <text class="t yes" x="128" y="243" text-anchor="middle">YES 48¢</text>
-          <text class="t no" x="272" y="243" text-anchor="middle">NO 52¢</text>
-          <text class="t vol" x="66" y="282">vol 120,000</text>
+
+        <!-- messi: 90+4' free kick vs cruz azul, 2023 -->
+        <g class="football">
+          <g {...O("20.8 21.2")}>
+            <text class="t score" x="392" y="22" text-anchor="end">MIA 1–1 CAZ</text>
+            <text class="t min" x="392" y="38" text-anchor="end">90+4'</text>
+          </g>
+          <path class="ink thin" {...S("20.5 21.0")} d="M140 238Q270 237 398 238" />
+          <path class="ink thin" {...S("20.6 21.0")} d="M206 238L194 250L398 250M262 250Q300 262 338 250" />
+          <path class="ink faint" {...S("20.7 21.1")} d="M172 262l6-3M212 296l7-3M330 300l6-3M368 270l7-3M60 312l6-3" />
+          <g class="net" {...O("21.0 21.5")}><path class="ink faint" d={net.join("")} /></g>
+          <path class="ink" {...S("20.6 21.2")} d="M250 238L250 176L370 176L370 238" />
+          <path class="ink thin" {...S("20.9 21.3")} d="M250 176L262 188L358 188L370 176M262 188V238M358 188V238" />
+          <g class="keeper">
+            <path class="ink thin" {...S("21.1 21.4")} d={tf(FIG.legL + FIG.legR, 312, 238, 0.5)} />
+            <path class="ink thin fill" {...S("21.1 21.4")} d={tf(FIG.shorts, 312, 238, 0.5)} />
+            <path class="yellow fill" {...S("21.2 21.5")} d={tf(FIG.shirt, 312, 238, 0.5)} />
+            <path class="yellow" {...S("21.3 21.6")} d={tf(FIG.armsUp, 312, 238, 0.5)} />
+            <circle class="ink fill" {...S("21.3 21.6")} cx="312" cy="194" r="4.5" />
+          </g>
+          <g class="wall">
+            {wall.map((x, i) => (
+              <g>
+                <path class="ink thin" {...S(`${(21.2 + i * 0.12).toFixed(2)} ${(21.5 + i * 0.12).toFixed(2)}`)} d={tf(FIG.legL + FIG.legR, x, 266, 0.58)} />
+                <path class="ink thin fill" {...S(`${(21.2 + i * 0.12).toFixed(2)} ${(21.5 + i * 0.12).toFixed(2)}`)} d={tf(FIG.shorts, x, 266, 0.58)} />
+                <path class="cyan fill" {...S(`${(21.25 + i * 0.12).toFixed(2)} ${(21.6 + i * 0.12).toFixed(2)}`)} d={tf(FIG.shirt, x, 266, 0.58)} />
+                <path class="cyan thin" {...S(`${(21.3 + i * 0.12).toFixed(2)} ${(21.6 + i * 0.12).toFixed(2)}`)} d={tf(FIG.armsDown, x, 266, 0.58)} />
+                <circle class="ink fill" {...S(`${(21.3 + i * 0.12).toFixed(2)} ${(21.6 + i * 0.12).toFixed(2)}`)} cx={x} cy={266 - 88 * 0.58} r="5.2" />
+              </g>
+            ))}
+          </g>
+          <path class="trail flight" pathLength="1" d="M127 320Q200 110 258 186" />
+          <g class="messi" transform="translate(104 326)">
+            <g class="kick"><path class="ink" {...S("21.4 21.8")} d={LEO.legL} /></g>
+            <path class="ink" {...S("21.4 21.8")} d={LEO.legR} />
+            <path class="ink fill" {...S("21.5 21.9")} d={LEO.shorts} />
+            <path class="pink fill" {...S("21.6 22.1")} d={LEO.shirt} />
+            <g {...O("21.9 22.2")}>
+              <text class="t name" x="0" y="-64" text-anchor="middle">MESSI</text>
+              <text class="t num" x="0" y="-47" text-anchor="middle">10</text>
+            </g>
+            <g class="arms-d">
+              <path class="pink" {...S("21.8 22.1")} d={LEO.armsDown} />
+              <path class="yellow band" {...S("22.0 22.2")} d="M-24.5 -64L-18.5 -63" />
+            </g>
+            <g class="arms-u" style="opacity:0">
+              <path class="pink" d={LEO.point} />
+              <path class="yellow band" d="M-29.5 -86L-23.5 -83" />
+            </g>
+            <circle class="ink fill" {...S("21.9 22.2")} cx="0" cy="-88" r="9" />
+            <path class="ink fill hair" {...S("22.0 22.3")} d={LEO.hair} />
+            <path class="ink thin" {...S("22.1 22.3")} d={LEO.ear} />
+            <path class="faint" {...S("22.1 22.4")} d={LEO.strands} />
+          </g>
+          <g {...O("22.0 22.3")}>
+            <g class="ball" transform="translate(127 320)">
+              <circle class="ink fill" r="6" />
+              <path class="ink thin" d="M-2.5 -1.5L0 -3.5L2.5 -1.5L1.6 1.8L-1.6 1.8Z" />
+            </g>
+          </g>
+          <text class="t goal" x="310" y="164" text-anchor="middle" style="opacity:0">GOAL</text>
         </g>
-        <text class="t up" x="200" y="243" text-anchor="middle" style="opacity:0">▲</text>
       </g>
+      <g class="dust"></g>
     </svg>
   </div>
   <div class="cap label">{captionAt(REST)}</div>
@@ -168,7 +258,10 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
 </figure>
 
 <script>
-  import { CYCLE, strokeAt, fadeAt, span, clamp, captionAt, hash, PRICES, chartPoint, orbitPoint } from "../lib/sketch";
+  import {
+    strokeAt, fadeAt, span, clamp, captionAt, hash, PRICES, HIST, GOAL_I, priceAt, chartPoint, orbitPoint,
+    ROOF, resample, lerpPts, toPath,
+  } from "../lib/sketch";
 
   const q = <T extends Element>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
   const svg = document.querySelector<SVGSVGElement>(".anim .sketch");
@@ -202,6 +295,24 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     const no = q<SVGTextElement>(".no", svg);
     const vol = q<SVGTextElement>(".vol", svg);
     const up = q<SVGTextElement>(".up", svg);
+    const scene = q<SVGGElement>(".scene", svg);
+    const card = q<SVGGElement>(".card", svg);
+    const question = q<SVGTextElement>(".q", svg);
+    const horizon = q<SVGPathElement>(".horizon", svg);
+    const roof = q<SVGPathElement>(".roof", svg);
+    const football = q<SVGGElement>(".football", svg);
+    const net = q<SVGGElement>(".net", svg);
+    const keeper = q<SVGGElement>(".keeper", svg);
+    const wallG = q<SVGGElement>(".wall", svg);
+    const messi = q<SVGGElement>(".messi", svg);
+    const kick = q<SVGGElement>(".kick", svg);
+    const armsD = q<SVGGElement>(".arms-d", svg);
+    const armsU = q<SVGGElement>(".arms-u", svg);
+    const ball = q<SVGGElement>(".ball", svg);
+    const flight = q<SVGPathElement>(".flight", svg);
+    const goalText = q<SVGTextElement>(".goal", svg);
+    const score = q<SVGTextElement>(".score", svg);
+    const dustG = q<SVGGElement>(".dust", svg);
     let tickW = 0;
 
     const setText = (el: Element, s: string) => {
@@ -269,28 +380,125 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
       lit.forEach((el, i) => (el.style.opacity = String(hash(i, Math.floor(t * 2), 5) < 0.55 ? on : 0)));
     };
 
+    const N = 72;
+    const ARC = Array.from({ length: N }, (_, i) => {
+      const x = 20 + (360 * i) / (N - 1);
+      return [x, 562 - Math.sqrt(300 * 300 - (x - 200) ** 2)] as [number, number];
+    });
+    const WATER = Array.from({ length: N }, (_, i) => [8 + (262 * i) / (N - 1), 250 + 0.8 * Math.sin(i * 0.9)] as [number, number]);
+    const ROOFLINE = resample(ROOF, 96);
+    const HISTLINE = resample(Array.from({ length: HIST + 1 }, (_, i) => chartPoint(i)), 96);
+
+    const morphs = (t: number) => {
+      horizon.style.opacity = t >= 11.3 && t < 17.45 ? "1" : "0";
+      horizon.setAttribute("d", toPath(lerpPts(ARC, WATER, span(t, 11.3, 12.2))));
+      horizon.style.strokeDashoffset = String(span(t, 16.9, 17.4));
+      roof.style.opacity = t >= 16.3 && t < 17.9 ? "1" : "0";
+      roof.setAttribute("d", toPath(lerpPts(ROOFLINE, HISTLINE, span(t, 17.0, 17.9))));
+      roof.style.strokeDashoffset = String(1 - span(t, 16.3, 16.8));
+    };
+
+    const nAt = (t: number) =>
+      t < 18 ? HIST : t < 24 ? HIST + ((GOAL_I - HIST) * (t - 18)) / 6 : GOAL_I + (PRICES.length - 1 - GOAL_I) * clamp((t - 24) / 0.7);
+
     const kalshi = (t: number) => {
-      const p = clamp((t - 18.6) / 3.2);
-      const n = p * (PRICES.length - 1);
-      const k = Math.floor(n);
+      const n = nAt(t);
+      const on = t >= 17.9;
       const pts: [number, number][] = [];
-      for (let i = 0; i <= k; i++) pts.push(chartPoint(i));
-      if (k < PRICES.length - 1) {
-        const [ax, ay] = chartPoint(k);
-        const [bx, by] = chartPoint(k + 1);
-        const f = n - k;
-        pts.push([ax + (bx - ax) * f, ay + (by - ay) * f]);
-      }
-      chart.setAttribute("d", p > 0 ? "M" + pts.map(([x, y]) => `${x.toFixed(1)} ${y.toFixed(1)}`).join("L") : "");
-      const [hx, hy] = pts[pts.length - 1];
+      for (let i = 0; i <= Math.floor(n); i++) pts.push(chartPoint(i));
+      pts.push(chartPoint(n));
+      chart.setAttribute("d", on ? toPath(pts) : "");
+      const [hx, hy] = chartPoint(n);
       head.setAttribute("cx", hx.toFixed(1));
       head.setAttribute("cy", hy.toFixed(1));
-      head.style.opacity = p > 0 ? "1" : "0";
-      const cur = Math.round(PRICES[k]);
+      head.style.opacity = on ? "1" : "0";
+      const cur = Math.round(priceAt(n));
       setText(yes, `YES ${cur}¢`);
       setText(no, `NO ${100 - cur}¢`);
-      setText(vol, `vol ${((1200 + Math.round(p * PRICES.length) * 37) * 100).toLocaleString("en-US")}`);
-      up.style.opacity = String(p >= 1 && Math.floor(t * 4) % 2 === 0 ? fadeAt(t, "21.8 21.9 23.0 23.2") : 0);
+      const v = 1200 + Math.round(((n - HIST) / (PRICES.length - 1 - HIST)) * 1258);
+      setText(vol, `vol ${(v * 100).toLocaleString("en-US")}`);
+      up.style.opacity = t >= 24.7 && t < 25.8 && Math.floor(t * 4) % 2 === 0 ? "1" : "0";
+      const z = span(t, 20.0, 21.0);
+      card.setAttribute("transform", z ? `translate(${(4 * z).toFixed(2)} ${(6 * z).toFixed(2)}) scale(${(1 - 0.5 * z).toFixed(4)})` : "");
+      const fs = (13 + 9 * z).toFixed(1);
+      yes.style.fontSize = no.style.fontSize = fs + "px";
+      question.style.fontSize = (13 + 5 * z).toFixed(1) + "px";
+      vol.style.fontSize = (13 + 7 * z).toFixed(1) + "px";
+      up.style.fontSize = (11 + 9 * z).toFixed(1) + "px";
+    };
+
+    const freeKick = (t: number) => {
+      const hop = 8 * Math.sin(Math.PI * clamp((t - 24.3) / 0.4));
+      messi.setAttribute("transform", `translate(${(104 + 14 * span(t, 22.5, 22.95)).toFixed(1)} ${(326 - 6 * span(t, 22.5, 22.95) - hop).toFixed(1)})`);
+      kick.setAttribute("transform", `rotate(${(-45 * (span(t, 22.75, 22.98) - span(t, 23.05, 23.45)) + 18 * span(t, 22.55, 22.75) * (1 - span(t, 22.75, 22.9))).toFixed(1)} -11 -27)`);
+      const c = span(t, 24.3, 24.5);
+      armsD.style.opacity = String(1 - c);
+      armsU.style.opacity = String(c);
+      const p = clamp(t - 23.0);
+      let x = (1 - p) ** 2 * 127 + 2 * (1 - p) * p * 200 + p * p * 258;
+      let y = (1 - p) ** 2 * 320 + 2 * (1 - p) * p * 110 + p * p * 186;
+      const drop = span(t, 24.0, 24.4);
+      x += 6 * drop;
+      y += 46 * drop;
+      ball.setAttribute("transform", `translate(${x.toFixed(1)} ${y.toFixed(1)}) scale(${(1 - 0.5 * p).toFixed(3)})`);
+      flight.style.strokeDashoffset = String(1 - p);
+      flight.style.opacity = String(t < 23 ? 0 : 0.45 * (1 - span(t, 24.6, 25.2)));
+      wallG.setAttribute("transform", `translate(0 ${(-10 * Math.sin(Math.PI * clamp((t - 23.0) / 0.45))).toFixed(1)})`);
+      const d = span(t, 23.35, 23.85);
+      keeper.setAttribute("transform", `rotate(${(-70 * d).toFixed(1)} 312 238) translate(${(-14 * d).toFixed(1)} ${(-6 * d).toFixed(1)})`);
+      const k = Math.max(0, t - 24);
+      const amp = t < 24 ? 0 : 3 * Math.exp(-3 * k) * Math.sin(18 * k);
+      net.setAttribute("transform", `translate(${(amp * 0.6).toFixed(2)} ${amp.toFixed(2)})`);
+      goalText.style.opacity = t >= 24 && t < 25.4 && Math.floor(t * 5) % 2 === 0 ? "1" : "0";
+      setText(score, t >= 24 ? "MIA 2–1 CAZ" : "MIA 1–1 CAZ");
+    };
+
+    const DUST = 25.8;
+    type Mote = { el: SVGCircleElement; x: number; y: number; vx: number; vy: number };
+    let motes: Mote[] | null = null;
+    const hidden = (el: Element) => {
+      for (let e: Element | null = el; e && e !== svg; e = e.parentElement)
+        if ((e as SVGElement).style?.opacity === "0") return true;
+      return false;
+    };
+    const buildDust = () => {
+      const inv = scene.getCTM()!.inverse();
+      const out: Mote[] = [];
+      const els = [...card.querySelectorAll<SVGGeometryElement>("path, circle"), ...football.querySelectorAll<SVGGeometryElement>("path, circle")];
+      for (const el of els) {
+        if (hidden(el) || el.style.visibility === "hidden" || el.classList.contains("faint")) continue;
+        const len = el.getTotalLength();
+        if (!len) continue;
+        const m = inv.multiply(el.getCTM()!);
+        const color = getComputedStyle(el).stroke;
+        const step = Math.max(9, len / 40);
+        for (let d = 0; d < len; d += step) {
+          const pt = el.getPointAtLength(d);
+          const x = m.a * pt.x + m.c * pt.y + m.e;
+          const y = m.b * pt.x + m.d * pt.y + m.f;
+          const i = out.length;
+          const a = Math.atan2(y - 200, x - 210) + (hash(i, 3, 11) - 0.5) * 1.6;
+          const sp = 40 + hash(i, 5, 11) * 90;
+          const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c.setAttribute("r", (0.8 + hash(i, 7, 11) * 0.9).toFixed(2));
+          c.style.fill = color;
+          dustG.appendChild(c);
+          out.push({ el: c, x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp });
+        }
+      }
+      return out;
+    };
+    const dust = (t: number) => {
+      scene.style.opacity = String(1 - span(t, DUST, DUST + 0.45));
+      if (t < DUST) return void (dustG.style.opacity = "0");
+      if (!motes) motes = buildDust();
+      const dt = t - DUST;
+      const e = (1 - Math.exp(-2.2 * dt)) / 2.2;
+      dustG.style.opacity = String(1 - span(t, DUST + 0.3, DUST + 1.2));
+      for (const m of motes) {
+        m.el.setAttribute("cx", (m.x + m.vx * e).toFixed(1));
+        m.el.setAttribute("cy", (m.y + m.vy * e + 14 * dt * dt).toFixed(1));
+      }
     };
 
     const render = (t: number) => {
@@ -298,20 +506,24 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
         const off = strokeAt(t, s.d, s.u);
         s.el.style.strokeDashoffset = String(off);
         s.el.style.fillOpacity = String(1 - off);
+        s.el.style.visibility = off > 0.999 ? "hidden" : "";
       }
       for (const f of fades) f.el.style.opacity = String(fadeAt(t, f.o));
       stars.forEach((el, i) => (el.style.opacity = String(0.55 + 0.45 * Math.sin(t * 2.3 + i * 1.7))));
       launch(t);
       orbit(t);
       goldman(t);
+      morphs(t);
       kalshi(t);
+      freeKick(t);
+      dust(t);
       setText(cap, captionAt(t));
     };
 
     const BOOT = 2.0;
     const SPEED = 0.87;
-    const KALSHI_DONE = 22.9;
-    const RUN = BOOT + KALSHI_DONE / SPEED;
+    const END = DUST + 1.25;
+    const RUN = BOOT + END / SPEED;
     const line = cmd.textContent ?? "";
     const againText = q<HTMLElement>(".again", again);
     let typing = 0;
@@ -330,7 +542,7 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     const finish = () => {
       stop();
       running = false;
-      render(KALSHI_DONE);
+      render(END);
       cursor.classList.add("off");
       anim.classList.add("off");
       cap.classList.add("off");
@@ -472,6 +684,7 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     --cyan: #0b7f90;
     --orange: #d45a12;
     --yellow: #c28c00;
+    --pink: #c8326e;
     padding: 8px 0 4px;
     overflow: hidden;
   }
@@ -479,6 +692,7 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     --cyan: #5ad3e4;
     --orange: #ff8a3d;
     --yellow: #ffd34d;
+    --pink: #f27aa8;
   }
   .sketch {
     display: block;
@@ -512,8 +726,43 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     stroke: var(--yellow);
     stroke-width: 1.3;
   }
+  .pink {
+    stroke: var(--pink);
+    stroke-width: 1.5;
+  }
   .thin {
     stroke-width: 1;
+  }
+  .morph {
+    stroke-dasharray: 1;
+  }
+  .name {
+    fill: var(--fg);
+    font-size: 5px;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+  }
+  .band {
+    stroke-width: 3;
+    stroke-linecap: butt;
+  }
+  .fill.hair {
+    fill: var(--ink);
+  }
+  .num {
+    fill: var(--fg);
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .goal {
+    fill: var(--yellow);
+    font-size: 15px;
+    font-weight: 700;
+    letter-spacing: 0.2em;
+  }
+  .score,
+  .min {
+    font-size: 11px;
   }
   .faint {
     stroke-width: 1;
