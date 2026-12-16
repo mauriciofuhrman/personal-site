@@ -32,23 +32,23 @@ export const keys = (t: number, list: [number, Pose][], ease: (v: number) => num
 };
 
 export const stride = (phase: number, x: number, y: number, lean = 0): Pose => {
+  const d = lean < 0 ? -1 : 1;
   const s = Math.sin(phase);
-  const lifL = Math.max(0, s);
-  const lifR = Math.max(0, -s);
-  const tl = -4 + 10 * lifL - 4 * lifR;
-  const tr = 4 - 10 * lifR + 4 * lifL;
+  const c = Math.cos(phase);
+  const tl = d * 26 * s;
+  const tr = -d * 26 * s;
   return {
     x,
-    y: y - 2 * Math.abs(s),
+    y: y - 1.5 * Math.abs(c),
     lean,
     tl,
-    sl: tl - 145 * lifL + 4 * lifR,
+    sl: tl - d * (8 + 52 * Math.max(0, c)),
     tr,
-    sr: tr + 145 * lifR - 4 * lifL,
-    ul: -30 - 14 * s,
-    al: -30 - 14 * s + 100,
-    ur: 30 - 14 * s,
-    ar: 30 - 14 * s - 100,
+    sr: tr - d * (8 + 52 * Math.max(0, -c)),
+    ul: -10 - d * 22 * s,
+    al: -10 - d * 22 * s + d * 62,
+    ur: 10 + d * 22 * s,
+    ar: 10 + d * 22 * s + d * 62,
   };
 };
 
