@@ -15,28 +15,24 @@ const stars = [
 ];
 const crosses = [[134, 132], [232, 18], [352, 266], [48, 250]];
 
-const tiers = [
-  [150, 250, 210, 298],
-  [160, 240, 150, 210],
-  [172, 228, 100, 150],
+const skyline = [
+  [14, 38, 196], [38, 60, 176], [60, 90, 204], [136, 162, 72], [162, 186, 168],
+  [186, 206, 198], [206, 230, 150], [230, 252, 206], [252, 274, 186], [274, 300, 214],
 ];
-const windows: [number, number][] = [];
-for (const [l, r, t, b] of tiers)
-  for (let y = t + 9; y < b - 6; y += 11) for (let x = l + 7; x < r - 6; x += 10) windows.push([x, y]);
-const windowPath = windows.map(([x, y]) => `M${x} ${y}h4`).join("");
-const lit = windows.filter((_, i) => i % 7 === 3);
+const lit: [number, number][] = [];
+for (const [l, r, top] of [...skyline, [90, 134, 96]])
+  for (let y = top + 10; y < 244; y += 12)
+    for (let x = l + 5; x < r - 6; x += 8) if (((x * 7 + y * 13) % 23) === 0) lit.push([x, y]);
 const ticker = "goldman sachs · 200 west st · new york · ";
 const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
 ---
 
 <figure
   class="win"
-  aria-label="Animation: a hand-drawn rocket sketches itself and launches, deploys a satellite into orbit, then Goldman Sachs' tower and a Kalshi market are drawn"
+  aria-label="Animation: running mauricio.go draws a rocket that launches and deploys a satellite into orbit, then the Statue of Liberty and Jersey City skyline with the Goldman Sachs tower, then a Kalshi market"
 >
-  <div class="titlebar">
-    <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-    <span class="label">~/mauricio</span>
-    <button class="pause" type="button" aria-pressed="false">pause</button>
+  <div class="prompt" aria-hidden="true">
+    <span class="ps">$</span> <span class="cmd">go run mauricio.go</span><span class="cursor"></span>
   </div>
   <div class="anim">
     <svg class="sketch" viewBox="0 0 400 326" aria-hidden="true">
@@ -55,12 +51,12 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
 
         <g class="planet">
           <g transform="rotate(-14 334 70)">
-            <path class="ink" {...S("2.35 2.7", "16.8 17.2")} d="M286 71a48 12 0 0 1 96-1" />
+            <path class="ink" {...S("2.35 2.7", "11.4 11.8")} d="M286 71a48 12 0 0 1 96-1" />
           </g>
-          <circle class="ink fill" {...S("2.0 2.5", "16.9 17.4")} cx="334" cy="70" r="25" />
-          <path class="cyan" {...S("2.3 2.6", "16.8 17.2")} d="M312 61c12 3 30 4 44-1M311 77c15 3 31 2 46-3" />
+          <circle class="ink fill" {...S("2.0 2.5", "11.5 12.0")} cx="334" cy="70" r="25" />
+          <path class="cyan" {...S("2.3 2.6", "11.4 11.8")} d="M312 61c12 3 30 4 44-1M311 77c15 3 31 2 46-3" />
           <g transform="rotate(-14 334 70)">
-            <path class="ink" {...S("2.6 3.0", "16.7 17.1")} d="M286 71a48 12 0 0 0 96-1" />
+            <path class="ink" {...S("2.6 3.0", "11.3 11.7")} d="M286 71a48 12 0 0 0 96-1" />
           </g>
         </g>
 
@@ -112,20 +108,32 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
         </g>
         <text class="t" x="16" y="24" {...O("8.4 8.6 9.8 10.2")}>SAT SEP</text>
 
-        <!-- goldman -->
+        <!-- goldman: liberty and the jersey city skyline -->
         <g {...O("12.3 12.7 16.9 17.3")}>
           <text class="t ticker" y="22">{ticker.repeat(4)}</text>
         </g>
         <path class="ink thin" {...S("12.2 12.8", "16.9 17.4")} d="M10 32c120-1 260 1 380 0" />
-        <path class="ink" {...S("12.0 12.45", "17.0 17.5")} d="M18 298c40-1 82 2 128-1s96 1 140-1 66 2 98 0" />
-        <path class="ink thin" {...S("12.3 12.8", "16.9 17.3")} d="M40 298V230h42v68" />
-        <path class="ink thin" {...S("12.45 12.95", "16.9 17.3")} d="M86 298v-48h32v48" />
-        <path class="ink thin" {...S("12.6 13.1", "16.9 17.3")} d="M282 298v-58h36v58" />
-        <path class="ink thin" {...S("12.75 13.25", "16.9 17.3")} d="M322 298v-76h38v76" />
-        <path class="ink fill" {...S("12.6 13.9", "16.9 17.4")} d="M150 298V210h10v-60h12v-50h56v50h12v60h10v88" />
-        <path class="ink" {...S("13.7 14.0", "16.9 17.1")} d="M200 100V78M194 84h12" />
-        <path class="cyan thin" {...S("13.8 15.0", "16.9 17.3")} d={windowPath} />
-        <g class="lit">{lit.map(([x, y]) => <rect class="yellow-fill" x={x} y={y - 1.5} width="4" height="3" />)}</g>
+        <path class="ink thin" {...S("12.2 12.7", "16.9 17.3")} d="M168 166c-12 0-14-12-4-15 0-12 18-14 22-5 7-6 19-1 17 7 9 2 9 13-2 13zM40 182c-10 0-12-10-3-13 1-10 15-11 19-4 6-5 16-1 14 6 8 2 7 11-2 11z" />
+        {skyline.map(([l, r, top], i) => (
+          <path class="ink thin fill" {...S(`${(12.3 + i * 0.09).toFixed(2)} ${(12.9 + i * 0.09).toFixed(2)}`, "16.9 17.3")} d={`M${l} 250V${top}h${r - l}V250`} />
+        ))}
+        <path class="ink fill" {...S("12.6 13.6", "16.9 17.4")} d="M90 250V98l9-12h26l9 12v152" />
+        <path class="cyan thin" {...S("13.4 14.0", "16.9 17.3")} d="M100 96v150M112 90v156M124 96v150M146 80v166M154 80v166" />
+        <g class="lit">{lit.map(([x, y]) => <rect class="yellow-fill" x={x} y={y - 1.5} width="3" height="3" />)}</g>
+        <path class="ink" {...S("12.0 12.5", "17.0 17.5")} d="M8 250c60-1 150 1 262 0" />
+        <path class="cyan thin" {...S("12.3 13.0", "16.9 17.3")} d="M20 262c8-3 16 3 24 0s16 3 24 0M96 268c8-3 16 3 24 0s16 3 24 0M180 262c8-3 16 3 24 0M34 282c8-3 16 3 24 0s16 3 24 0M140 290c8-3 16 3 24 0s16 3 24 0M60 304c8-3 16 3 24 0M200 306c8-3 16 3 24 0" />
+        <path class="ink fill" {...S("13.2 13.7", "16.9 17.4")} d="M250 326l6-22h132l6 22" />
+        <path class="ink fill" {...S("13.4 13.9", "16.9 17.4")} d="M276 304l8-50h64l8 50z" />
+        <path class="ink thin" {...S("13.8 14.2", "16.9 17.3")} d="M281 272h70M290 254v-10h52v10M296 262v8M306 262v8M316 262v8M326 262v8M336 262v8" />
+        <path class="cyan fill" {...S("13.9 14.6", "16.9 17.4")} d="M306 244c-2-26 0-58 7-82 4-12 10-17 17-15 7 3 9 14 9 30 0 24 2 45-1 67z" />
+        <path class="cyan thin" {...S("14.4 14.8", "16.9 17.3")} d="M318 170c-2 24-2 50 0 72M328 172c2 22 2 46 0 70" />
+        <path class="cyan" {...S("14.5 14.9", "16.9 17.3")} d="M309 166l-9 5 4 17 9-5M332 150c3-14 5-28 5-42M333 108h8l-2 6h-4z" />
+        <circle class="cyan fill" {...S("14.4 14.7", "16.9 17.3")} cx="323" cy="138" r="7" />
+        <path class="cyan" {...S("14.6 14.9", "16.9 17.3")} d="M315 133l-6-5M319 131l-3-8M323 130v-8M327 131l3-8M331 133l6-5" />
+        <g class="torch" {...O("15.0 15.3 16.9 17.2")}>
+          <path class="orange" d="M337 106c-5-5-3-12 0-17 4 5 6 12 0 17" />
+          <path class="yellow" d="M337 104c-2-3-1-6 0-8 2 2 3 5 0 8" />
+        </g>
 
         <!-- kalshi -->
         <path class="ink fill" {...S("17.5 18.3", "23.0 23.6")} d="M48 30c72-2 212 1 304-1 2 81-1 190 1 270-93 2-213-1-305 1-2-80 1-190 0-270z" />
@@ -151,7 +159,8 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
       </g>
     </svg>
   </div>
-  <figcaption class="cap label">{captionAt(REST)}</figcaption>
+  <div class="cap label">{captionAt(REST)}</div>
+  <div class="done off" aria-hidden="true"><span class="ok">✓</span> run successful <span class="ps">· exit 0</span><span class="cursor"></span></div>
 </figure>
 
 <script>
@@ -160,10 +169,12 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
   const q = <T extends Element>(s: string, r: ParentNode = document) => r.querySelector<T>(s)!;
   const svg = document.querySelector<SVGSVGElement>(".anim .sketch");
   const cap = document.querySelector<HTMLElement>(".win .cap");
-  const btn = document.querySelector<HTMLButtonElement>(".win .pause");
+  const cmd = document.querySelector<HTMLElement>(".win .cmd");
+  const cursor = document.querySelector<HTMLElement>(".win .prompt .cursor");
+  const done = document.querySelector<HTMLElement>(".win .done");
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  if (svg && cap && btn) {
+  if (svg && cap && cmd && cursor && done) {
     const all = <T extends Element>(s: string) => [...svg.querySelectorAll<T>(s)];
     const strokes = all<SVGElement>("[data-d]").map((el) => ({ el, d: el.dataset.d!, u: el.dataset.u }));
     const fades = all<SVGElement>("[data-o]").map((el) => ({ el, o: el.dataset.o! }));
@@ -293,33 +304,38 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
       setText(cap, captionAt(t));
     };
 
+    const BOOT = 2.0;
+    const SPEED = 0.75;
+    const HOLD = 4.0;
+    const LOOP = BOOT + CYCLE / SPEED + HOLD;
+    const line = cmd.textContent ?? "";
     let visible = true;
-    let paused = reduced.matches;
     let start = performance.now();
-    let pausedAt = 0;
+    let stoppedAt = 0;
     let raf = 0;
 
     const tick = (now: number) => {
       raf = requestAnimationFrame(tick);
-      render(((now - start) / 1000) % CYCLE);
+      const e = ((now - start) / 1000) % LOOP;
+      const blink = Math.floor(e * 2.5) % 2 === 1;
+      const end = e > LOOP - HOLD;
+      setText(cmd, line.slice(0, Math.floor(clamp((e - 0.3) / 1.1) * line.length)));
+      cursor.classList.toggle("off", e > BOOT || blink);
+      done.classList.toggle("off", !end);
+      done.classList.toggle("blink", blink);
+      render(e < BOOT ? 0 : end ? CYCLE : (e - BOOT) * SPEED);
     };
     const run = () => {
-      if (raf || !visible || document.hidden || paused) return;
-      if (pausedAt) start += performance.now() - pausedAt;
-      pausedAt = 0;
+      if (raf || !visible || document.hidden || reduced.matches) return;
+      if (stoppedAt) start += performance.now() - stoppedAt;
+      stoppedAt = 0;
       raf = requestAnimationFrame(tick);
     };
     const stop = () => {
       if (!raf) return;
       cancelAnimationFrame(raf);
       raf = 0;
-      pausedAt = performance.now();
-    };
-    const setPaused = (p: boolean) => {
-      paused = p;
-      btn.textContent = p ? "play" : "pause";
-      btn.setAttribute("aria-pressed", String(p));
-      p ? stop() : run();
+      stoppedAt = performance.now();
     };
 
     new IntersectionObserver(([e]) => {
@@ -327,46 +343,68 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
       visible ? run() : stop();
     }).observe(svg);
     document.addEventListener("visibilitychange", () => (document.hidden ? stop() : run()));
-    btn.addEventListener("click", () => setPaused(!paused));
-    reduced.addEventListener("change", () => setPaused(reduced.matches));
-    if (!paused) render(0);
-    setPaused(paused);
+    reduced.addEventListener("change", () => (reduced.matches ? stop() : run()));
+    if (!reduced.matches) {
+      setText(cmd, "");
+      render(0);
+    }
+    run();
   }
 </script>
 
 <style>
   .win {
     margin: 0;
-    border: 1px solid var(--rule);
-    background: var(--panel);
   }
-  .titlebar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 0 0 0 12px;
-    min-height: 44px;
-    border-bottom: 1px solid var(--rule);
+  .prompt {
+    min-height: 24px;
+    font-size: 13px;
+    color: var(--fg);
+    white-space: nowrap;
   }
-  .dots {
-    display: inline-flex;
-    gap: 6px;
+  .ps {
+    color: var(--muted);
   }
-  .dots i {
-    width: 9px;
-    height: 9px;
-    border: 1px solid var(--rule);
-    border-radius: 50%;
+  .cursor {
+    display: inline-block;
+    width: 0.6em;
+    height: 1.15em;
+    margin-left: 2px;
+    vertical-align: -0.2em;
+    background: var(--fg);
+  }
+  .cursor.off,
+  .done.blink .cursor {
+    visibility: hidden;
+  }
+  .done {
+    min-height: 24px;
+    padding-top: 2px;
+    font-size: 13px;
+    color: var(--fg);
+  }
+  .done.off {
+    visibility: hidden;
+  }
+  .ok {
+    color: #0b7f90;
+  }
+  :global(:root[data-theme="dark"]) .ok {
+    color: #5ad3e4;
   }
   .anim {
-    --ink: #f1efe8;
+    --ink: var(--fg);
+    --night: var(--bg);
+    --cyan: #0b7f90;
+    --orange: #d45a12;
+    --yellow: #c28c00;
+    padding: 8px 0 4px;
+    overflow: hidden;
+  }
+  :global(:root[data-theme="dark"]) .anim {
     --cyan: #5ad3e4;
     --orange: #ff8a3d;
     --yellow: #ffd34d;
-    --night: #0c0c0d;
-    padding: 10px 12px;
-    overflow: hidden;
-    background: var(--night);
   }
   .sketch {
     display: block;
@@ -470,35 +508,9 @@ const midY = CHART.y1 - (20 / 50) * (CHART.y1 - CHART.y0);
     fill: var(--cyan);
     stroke: none;
   }
-  .pause {
-    margin-left: auto;
-    align-self: stretch;
-    min-width: 72px;
-    padding: 0 14px;
-    font: inherit;
-    font-size: 12px;
-    font-weight: 500;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--fg);
-    background: none;
-    border: 0;
-    border-left: 1px solid var(--rule);
-    cursor: pointer;
-  }
-  .pause:focus-visible {
-    outline-offset: -4px;
-  }
-  @media (hover: hover) {
-    .pause:hover {
-      background: var(--select);
-      color: var(--select-fg);
-    }
-  }
   .cap {
-    border-top: 1px solid var(--hair);
-    padding: 10px 12px;
+    padding: 4px 0 0;
     font-size: 13px;
-    color: var(--fg);
+    color: var(--muted);
   }
 </style>
