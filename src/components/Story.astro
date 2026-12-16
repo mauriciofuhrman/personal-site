@@ -58,7 +58,7 @@ const FIGS = [
   figure("keeper", 21.1, KEEPER_K, "yellow", "yellow"),
   ...WALL.map((_, i) => figure(`wall${i}`, 21.2 + i * 0.1, WALL_K, "cyan", "cyan", 0.4)),
 ];
-const MATE_FIGS = MATES.map((m, i) => figure(m.name, 25.0 + i * 0.12, m.k, "pink", "pink", 0.35));
+const MATE_FIGS = MATES.map((m, i) => figure(m.name, 24.7 + i * 0.1, m.k, "pink", "pink", 0.3));
 const MESSI = figure("messi", 21.4, MESSI_K, "pink", "pink", 0.9, true);
 const net: string[] = [];
 for (let x = 262; x <= 358; x += 12) net.push(`M${x} 188V238`);

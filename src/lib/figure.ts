@@ -159,8 +159,8 @@ export const wallPose = (x: number, jump: number): Pose =>
   });
 
 export const MATES = [
-  { name: "mate1", k: 0.95, from: [-12, 287] as P2, to: [300, 290] as P2 },
-  { name: "mate2", k: 0.85, from: [8, 276] as P2, to: [274, 281] as P2 },
+  { name: "mate1", k: 0.95, from: [-40, 287] as P2, to: [300, 290] as P2 },
+  { name: "mate2", k: 0.85, from: [-22, 276] as P2, to: [274, 281] as P2 },
 ];
 export const HUG = { ul: 62, al: 92, ur: 98, ar: 92 };
 export const CHEER = { ul: -150, al: -168, ur: 150, ar: 168 };
